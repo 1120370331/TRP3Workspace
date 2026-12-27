@@ -23,8 +23,13 @@ ItemGame 0.4.0 支持本地声明式包管理：项目选择能力，构建器�
 | 包 | 能力 | 自动依赖 |
 | --- | --- | --- |
 | runtime | 窗口、生命周期、输入、定时、存档、库存/交易、诊断 | 总是包含 |
-| surface | 2D 画布、文字、按钮、纹理、PlayerModel | runtime |
+| surface | 2D 画布、文字、按钮、内联输入、纹理、PlayerModel | runtime |
+| forms | 保留视口的紧凑字段表单、范围校验、Tab/Enter/Esc | runtime |
+| window | 原生拖拽缩放、全屏/还原、独立窗口尺寸偏好 | runtime |
+| housing-blueprints | 家宅蓝图只读清单查询、超时/取消、分批模型目录解析 | runtime |
 | surface-models | Surface 共享 ModelScene 生物模型 | surface |
+| model-scene | 可持久化原生三维场景、自由镜头、模型变换和装备 | runtime |
+| snapshot-items | 压缩截图数据、独立根定义、只读查看器及旧子截图兼容 | model-scene |
 | world | 2D 实体、地形、移动、碰撞、战斗、AI | surface |
 | audio | 音效、原生 BGM、可选 Musician | runtime |
 | effects | 2D Texture 粒子 | runtime |
@@ -32,6 +37,7 @@ ItemGame 0.4.0 支持本地声明式包管理：项目选择能力，构建器�
 | particles3d | 3D 粒子、发射器和 billboard | scene3d |
 | pixel-materials | 调色板/RLE像素材质与UV绑定 | scene3d |
 | surface-effects3d | 轮廓光、自发光脉冲、距离雾（原生颜色近似） | scene3d |
+| world3d | 可选空间索引、区块流式加载、地图改动存档、运动学滑动 | scene3d |
 
 World 复用 Surface 的模型资源解析，所以目前依赖 surface。Scene3D 不需要二维 World，Surface 生物模型也不需要独立 Scene3D。没选 world/audio/effects 时，Runtime 不创建或更新这些系统。Scene3D 没选 particles3d 时，`scene.particles` 为 nil。
 
@@ -48,8 +54,8 @@ if ctx.hasPackage("audio") then ctx.sound.play("click") end
 
 ```powershell
 npm run packages
-node tools/build-item-game.mjs items/arcane-cube/item.json
-node tools/build-item-game.mjs items/arcane-cube/item.json --profile development --out .test-output/cube-debug
+node tools/build-item-game.mjs examples/arcane-cube/item.json
+node tools/build-item-game.mjs examples/arcane-cube/item.json --profile development --out .test-output/cube-debug
 npm run build:all
 ```
 
@@ -91,11 +97,11 @@ npm run build:all -- --frozen-lockfile --verify-only
 
 ```powershell
 # engine.generated.lua 中的行号。
-node tools/trace-item-game.mjs items/arcane-cube/dist 123
+node tools/trace-item-game.mjs examples/arcane-cube/dist 123
 
 # 确定来自 wf_bootstrap Lua 效果的 Generated code:124 错误。
 # 固定上游执行器增加一行 return function(args)，该选项自动扣除。
-node tools/trace-item-game.mjs items/arcane-cube/dist 124 --trp3
+node tools/trace-item-game.mjs examples/arcane-cube/dist 124 --trp3
 ```
 
 工具核对最终/可读源码哈希，返回原文件、原行号与文本。其他工作流也叫 Generated code，不能把 wf_open 或外层工作流的行号套进 bootstrap 映射。

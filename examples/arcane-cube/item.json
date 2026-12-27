@@ -1,0 +1,47 @@
+{
+  "gameId": "arcane_cube",
+  "slug": "arcane-cube",
+  "name": "奥术魔方",
+  "description": "斯托颂奥术工坊出品。2–7阶魔方默认使用六面海潮奥术点阵皮肤，图案随方块转层；支持经典六色切换、计时挑战、存档与复原烟花。",
+  "icon": "inv_misc_gem_variety_02",
+  "quality": 3,
+  "rightText": "斯托颂奥术工坊",
+  "showReleaseVersion": true,
+  "actionText": "解开魔方",
+  "rootId": "0908ArcCube001",
+  "publisher": "斯提芬丶九二-金色平原",
+  "createdAt": "08/09/26 12:00:00",
+  "savedAt": "09/09/26 14:25:31",
+  "objectVersion": 9,
+  "releaseVersion": "0.5.2-test",
+  "engineApiVersion": 1,
+  "engine": "../../framework/item-game",
+  "modules": {
+    "puzzle": "src/puzzle.lua",
+    "geometry": "src/geometry.lua",
+    "ui": "src/ui.lua",
+    "fireworks": "src/fireworks.lua",
+    "pixel_art": "src/pixel-art.lua"
+  },
+  "saveVersion": 1,
+  "entry": "game.lua",
+  "content": "content.json",
+  "target": {
+    "extendedBuild": 1061,
+    "extendedDisplayVersion": "2.3.5",
+    "note": "目标沿用已核对的 TRP3E 1061；当前 3D 适配器需客户端验收。"
+  },
+  "helpText": "奥术魔方\n\n导入后添加到 TRP3 背包，右键“解开魔方”。无需额外素材包。\n\n选择 2–7 阶；右键拖动观察，滚轮缩放。左键点选方块，再选择 X/Y/Z 轴与层，按 ±90° 转动；也可直接拖动方块转层。层号沿所选轴从负到正排列。J/K 转层，Z 撤销。\n\n“打乱”开始挑战，第一次转层开始计时；六个面各自同色即获胜。撤销或回放后作为辅助练习，不刷新挑战最佳成绩。“回放复原”按本局完整操作记录逆向返回，不是通用最短解求解器。\n\nEsc 暂停/继续；关闭窗口保存，重新使用继续。未完成的动画在重开时返回上一完整步。切阶和新局替换局面前会在游戏内确认。\n\n最多记录 2000 步；达到上限后可撤销、回放或开新局。阶数与几何预算有界。当前为测试候选，WoW 客户端视觉、拖动捕获和性能仍需实机确认。\n\n通关后保留五式组合烟花，暂停会冻结特效；读档不会重播奖励。默认海潮皮肤可切换为经典六色，偏好随存档保存。\n\n0.5.1：贴图、空间光效和烟花性能试验已独立到“海潮三维试验台”，魔方只保留游戏、皮肤选择与通关特效。",
+  "packages": [
+    "surface",
+    "particles3d",
+    "pixel-materials"
+  ],
+  "build": {
+    "profile": "release",
+    "budgets": {
+      "sourceBytes": 190000,
+      "exportCharacters": 80500
+    }
+  }
+}

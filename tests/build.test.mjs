@@ -8,9 +8,27 @@ import { encodeExport,decodeExport,encodeForPrint,decodeForPrint } from '../tool
 import { analyze,csv,markdown } from '../tools/analyze-perf-log.mjs';
 import { makeBootstrap } from '../tools/lib/item-game-bootstrap.mjs';
 
-const manifest=resolve('items/performance-lab/item.json');
+const manifest=resolve('examples/performance-lab/item.json');
 const output=resolve('.test-output/build');
 await mkdir(output,{recursive:true});
+
+test('scene child bootstrap stays class-scoped and under the native macro limit',async()=>{
+  const child=makeBootstrap('0926Blend1','0926Blend1 photo');
+  assert(child.macroBytes<=255);
+  assert(child.macro.includes('x.classID=="0926Blend1 photo"'));
+  assert(child.launch.includes('args.object.id~="0926Blend1 photo"'));
+  assert(child.launch.includes('executeClassScript,"wf_bootstrap"'));
+  assert.throws(()=>makeBootstrap('0926Blend1','other photo'),/Invalid bootstrap instance/);
+  assert.throws(()=>makeBootstrap('0926Blend1','0926Blend1 excessivelylong'),/255/);
+  const content=JSON.parse(await readFile('examples/blender-studio/content.json','utf8'));
+  validateContent(content);
+  const savedBudget=content.limits.maxSaveBytes;
+  content.limits.maxSaveBytes=2097153;
+  assert.throws(()=>validateContent(content),/maxSaveBytes/);
+  content.limits.maxSaveBytes=savedBudget;
+  content.items.photo.stack=20;
+  assert.throws(()=>validateContent(content),/must not stack/);
+});
 
 test('print codec preserves arbitrary byte tails',()=>{
   for(let length=1;length<130;length++){
@@ -64,8 +82,8 @@ test('builder emits reproducible complete item, verified by independent existing
 
 test('manifest item metadata emits quality, fixed description, version and producer',async()=>{
   const out=await mkdtemp(resolve('.test-output/quality-'));
-  const itemManifest=JSON.parse(await readFile('items/garden-defense-wow/item.json','utf8'));
-  await build(resolve('items/garden-defense-wow/item.json'),{out});
+  const itemManifest=JSON.parse(await readFile('examples/garden-defense-wow/item.json','utf8'));
+  await build(resolve('examples/garden-defense-wow/item.json'),{out});
   const root=decodeExport(await readFile(join(out,'item.t3e.txt'),'utf8'))['3'];
   assert.equal(root.BA.QA,2,'Enum.ItemQuality.Uncommon must produce the green excellent-quality frame');
   assert.equal(root.BA.DE,itemManifest.description,'packing must preserve the current manifest description');
@@ -73,30 +91,30 @@ test('manifest item metadata emits quality, fixed description, version and produ
   assert.equal(root.BA.RI,'斯托颂潮汐研究所');
 
   const temp=await mkdtemp(resolve('.test-output/quality-invalid-'));
-  await cp('items/garden-defense-wow',temp,{recursive:true});
+  await cp('examples/garden-defense-wow',temp,{recursive:true});
   const item=JSON.parse(await readFile(join(temp,'item.json'),'utf8'));item.quality=9;item.engine=resolve('framework/item-game');
   await writeFile(join(temp,'item.json'),JSON.stringify(item));
   await assert.rejects(build(join(temp,'item.json'),{out:join(temp,'dist-test')}),/quality/);
 });
 
 test('invalid content and Lua do not replace the last successful artifact',async()=>{
-  const temp=await mkdtemp(resolve('.test-output/project-'));await cp('items/performance-lab',temp,{recursive:true});
+  const temp=await mkdtemp(resolve('.test-output/project-'));await cp('examples/performance-lab',temp,{recursive:true});
   const out=join(temp,'candidate');await build(join(temp,'item.json'),{out});
   const original=await readFile(join(out,'item.t3e.txt'),'utf8');
   const content=JSON.parse(await readFile(join(temp,'content.json'),'utf8'));content.prefabs.hero.width=-1;
   await writeFile(join(temp,'content.json'),JSON.stringify(content));
   await assert.rejects(build(join(temp,'item.json'),{out}),/collider/);
   assert.equal(original,await readFile(join(out,'item.t3e.txt'),'utf8'));
-  await cp('items/performance-lab/content.json',join(temp,'content.json'));
+  await cp('examples/performance-lab/content.json',join(temp,'content.json'));
   await writeFile(join(temp,'game.lua'),'return function( broken');
   await assert.rejects(build(join(temp,'item.json'),{out}));
   assert.equal(original,await readFile(join(out,'item.t3e.txt'),'utf8'));
 });
 
 test('path escape, unknown security effects and changed release identity fail',async()=>{
-  await assert.rejects(readLocal('items/performance-lab','../../README.md'),/escapes/);
+  await assert.rejects(readLocal('examples/performance-lab','../../README.md'),/escapes/);
   assert.throws(()=>scanSecurity('X',{SC:{x:{ST:{'1':{t:'list',e:[{id:'unknown'}]}}}}}),/Unknown effect/);
-  const temp=await mkdtemp(resolve('.test-output/version-'));await cp('items/performance-lab',temp,{recursive:true});
+  const temp=await mkdtemp(resolve('.test-output/version-'));await cp('examples/performance-lab',temp,{recursive:true});
   const prior=await build(join(temp,'item.json'),{out:join(temp,'candidate')});
   await assert.rejects(build(join(temp,'item.json'),{out:join(temp,'candidate'),previous:join(temp,'candidate/build-report.json')}),/must increase/);
   const m=JSON.parse(await readFile(join(temp,'item.json'),'utf8'));m.objectVersion++;m.releaseVersion='0.1.1';
@@ -112,7 +130,7 @@ test('CRLF and CR in entry, game modules and shared engine produce the same LF-o
   const m=JSON.parse(await readFile(manifest,'utf8'));
   m.engine='engine';m.modules={extra:'extra.lua'};
   await writeFile(join(temp,'item.json'),JSON.stringify(m));
-  await cp('items/performance-lab/content.json',join(temp,'content.json'));
+  await cp('examples/performance-lab/content.json',join(temp,'content.json'));
   await cp('framework/item-game',join(temp,'engine'),{recursive:true});
   const sources={
     'game.lua':'return function(ctx, modules)\n return {onStart=function()ctx.ui.notify(modules.extra.message)end}\nend\n',
@@ -142,7 +160,7 @@ test('bootstrap respects the upstream 255-byte macro editor limit',async()=>{
 });
 
 test('music configuration accepts SFX and Music and rejects invalid file IDs or channels',async()=>{
-  const content=JSON.parse(await readFile('items/performance-lab/content.json','utf8'));
+  const content=JSON.parse(await readFile('examples/performance-lab/content.json','utf8'));
   validateContent(content);
   for(const channel of ['SFX','Music']){content.music.arena.channel=channel;validateContent(content);}
   for(const channel of ['Master','music','invalid',null]){
@@ -155,7 +173,7 @@ test('music configuration accepts SFX and Music and rejects invalid file IDs or 
 });
 
 test('endless configuration requires bounded pacing and a score for every enemy',async()=>{
-  const content=JSON.parse(await readFile('items/garden-defense-wow/content.json','utf8'));
+  const content=JSON.parse(await readFile('examples/garden-defense-wow/content.json','utf8'));
   validateContent(content);
   const score=content.endless.score.basic;delete content.endless.score.basic;
   assert.throws(()=>validateContent(content),/endless score/);content.endless.score.basic=score;
@@ -166,7 +184,7 @@ test('endless configuration requires bounded pacing and a score for every enemy'
 });
 
 test('particle definitions and budgets are bounded at build time',async()=>{
-  const content=JSON.parse(await readFile('items/performance-lab/content.json','utf8'));
+  const content=JSON.parse(await readFile('examples/performance-lab/content.json','utf8'));
   validateContent(content);
   content.limits.maxParticles=513;assert.throws(()=>validateContent(content),/maxParticles/);content.limits.maxParticles=256;
   const effect=content.effects.perf_particles;
@@ -194,7 +212,7 @@ test('analysis preserves BGM failure reason and playback-time channel settings',
 });
 
 test('model placement configuration rejects invalid anchors and screen offsets',async()=>{
-  const content=JSON.parse(await readFile('items/garden-defense-wow/content.json','utf8'));
+  const content=JSON.parse(await readFile('examples/garden-defense-wow/content.json','utf8'));
   const model=content.assets.models.pea;
   model.fitFill=1;model.modelAnchor={x:0,y:0,z:0};model.render.offsetX=-8;model.render.offsetY=6;
   validateContent(content);

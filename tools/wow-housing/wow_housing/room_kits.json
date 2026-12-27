@@ -1,0 +1,978 @@
+{
+ "build": "12.1.5.70961",
+ "surfaces": {
+  "3": [
+   "石板",
+   7535056
+  ],
+  "24": [
+   "粗犷岩石",
+   6856592
+  ],
+  "61": [
+   "贝拉梅斯木板",
+   7196783
+  ]
+ },
+ "kits": {
+  "main": {
+   "room": 12,
+   "parts": [
+    {
+     "role": "floor",
+     "option": 315,
+     "component": 35,
+     "file": 6426459,
+     "pos": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "wall",
+     "option": 343,
+     "component": 36,
+     "file": 6426480,
+     "pos": [
+      -0.0,
+      -24.0,
+      0.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "door",
+     "option": 740,
+     "component": 36,
+     "file": 6426483,
+     "pos": [
+      -0.0,
+      -24.0,
+      0.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "wall",
+     "option": 371,
+     "component": 37,
+     "file": 6426507,
+     "pos": [
+      -24.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 180
+    },
+    {
+     "role": "door",
+     "option": 741,
+     "component": 37,
+     "file": 6426510,
+     "pos": [
+      -24.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 180
+    },
+    {
+     "role": "wall",
+     "option": 327,
+     "component": 38,
+     "file": 6426487,
+     "pos": [
+      -0.0,
+      24.0,
+      0.0
+     ],
+     "yaw": -90
+    },
+    {
+     "role": "wall",
+     "option": 371,
+     "component": 39,
+     "file": 6426507,
+     "pos": [
+      24.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "door",
+     "option": 741,
+     "component": 39,
+     "file": 6426510,
+     "pos": [
+      24.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "ceiling",
+     "option": 364,
+     "component": 40,
+     "file": 6426445,
+     "pos": [
+      -0.0,
+      0.0,
+      7.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "pier",
+     "option": 325,
+     "component": 41,
+     "file": 6426451,
+     "pos": [
+      -23.5,
+      -23.495,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "pier",
+     "option": 325,
+     "component": 42,
+     "file": 6426451,
+     "pos": [
+      -23.5,
+      23.5,
+      0.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "pier",
+     "option": 325,
+     "component": 43,
+     "file": 6426451,
+     "pos": [
+      23.5,
+      23.495,
+      0.0
+     ],
+     "yaw": 180
+    },
+    {
+     "role": "pier",
+     "option": 325,
+     "component": 44,
+     "file": 6426451,
+     "pos": [
+      23.495,
+      -23.5,
+      0.0
+     ],
+     "yaw": 270
+    }
+   ]
+  },
+  "entry": {
+   "room": 46,
+   "parts": [
+    {
+     "role": "ceiling",
+     "option": 347,
+     "component": 201,
+     "file": 6426431,
+     "pos": [
+      0.0,
+      0.0,
+      7.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "floor",
+     "option": 313,
+     "component": 202,
+     "file": 6426452,
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "wall",
+     "option": 324,
+     "component": 203,
+     "file": 6426479,
+     "pos": [
+      0.0,
+      6.0,
+      0.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "wall",
+     "option": 324,
+     "component": 204,
+     "file": 6426479,
+     "pos": [
+      0.0,
+      -6.0,
+      0.0
+     ],
+     "yaw": -90
+    },
+    {
+     "role": "wall",
+     "option": 329,
+     "component": 205,
+     "file": 6426485,
+     "pos": [
+      -3.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "wall",
+     "option": 366,
+     "component": 206,
+     "file": 6426484,
+     "pos": [
+      3.0,
+      0.0,
+      0.0
+     ],
+     "yaw": -180
+    },
+    {
+     "role": "door",
+     "option": 738,
+     "component": 206,
+     "file": 6426483,
+     "pos": [
+      3.0,
+      0.0,
+      0.0
+     ],
+     "yaw": -180
+    }
+   ]
+  },
+  "west": {
+   "room": 1,
+   "parts": [
+    {
+     "role": "floor",
+     "option": 323,
+     "component": 25,
+     "file": 6426461,
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "wall",
+     "option": 352,
+     "component": 26,
+     "file": 6426503,
+     "pos": [
+      -12.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "wall",
+     "option": 351,
+     "component": 27,
+     "file": 6426482,
+     "pos": [
+      0.0,
+      12.0,
+      0.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "door",
+     "option": 742,
+     "component": 27,
+     "file": 6426483,
+     "pos": [
+      0.0,
+      12.0,
+      0.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "wall",
+     "option": 352,
+     "component": 28,
+     "file": 6426503,
+     "pos": [
+      0.0,
+      -12.0,
+      0.0
+     ],
+     "yaw": -90
+    },
+    {
+     "role": "wall",
+     "option": 373,
+     "component": 29,
+     "file": 6426509,
+     "pos": [
+      12.0,
+      0.0,
+      0.0
+     ],
+     "yaw": -180
+    },
+    {
+     "role": "door",
+     "option": 743,
+     "component": 29,
+     "file": 6426510,
+     "pos": [
+      12.0,
+      0.0,
+      0.0
+     ],
+     "yaw": -180
+    },
+    {
+     "role": "pier",
+     "option": 325,
+     "component": 30,
+     "file": 6426451,
+     "pos": [
+      -11.495,
+      11.5,
+      0.0
+     ],
+     "yaw": -90
+    },
+    {
+     "role": "pier",
+     "option": 325,
+     "component": 31,
+     "file": 6426451,
+     "pos": [
+      11.5,
+      11.5,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "pier",
+     "option": 325,
+     "component": 32,
+     "file": 6426451,
+     "pos": [
+      11.495,
+      -11.5,
+      0.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "pier",
+     "option": 325,
+     "component": 33,
+     "file": 6426451,
+     "pos": [
+      -11.5,
+      -11.495,
+      0.0
+     ],
+     "yaw": -180
+    },
+    {
+     "role": "ceiling",
+     "option": 365,
+     "component": 64,
+     "file": 6426447,
+     "pos": [
+      0.0,
+      0.0,
+      7.0
+     ],
+     "yaw": 0
+    }
+   ]
+  },
+  "east": {
+   "room": 1,
+   "parts": [
+    {
+     "role": "floor",
+     "option": 323,
+     "component": 25,
+     "file": 6426461,
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "wall",
+     "option": 373,
+     "component": 26,
+     "file": 6426509,
+     "pos": [
+      -12.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "door",
+     "option": 743,
+     "component": 26,
+     "file": 6426510,
+     "pos": [
+      -12.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "wall",
+     "option": 351,
+     "component": 27,
+     "file": 6426482,
+     "pos": [
+      0.0,
+      12.0,
+      0.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "door",
+     "option": 742,
+     "component": 27,
+     "file": 6426483,
+     "pos": [
+      0.0,
+      12.0,
+      0.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "wall",
+     "option": 352,
+     "component": 28,
+     "file": 6426503,
+     "pos": [
+      0.0,
+      -12.0,
+      0.0
+     ],
+     "yaw": -90
+    },
+    {
+     "role": "wall",
+     "option": 352,
+     "component": 29,
+     "file": 6426503,
+     "pos": [
+      12.0,
+      0.0,
+      0.0
+     ],
+     "yaw": -180
+    },
+    {
+     "role": "pier",
+     "option": 325,
+     "component": 30,
+     "file": 6426451,
+     "pos": [
+      -11.495,
+      11.5,
+      0.0
+     ],
+     "yaw": -90
+    },
+    {
+     "role": "pier",
+     "option": 325,
+     "component": 31,
+     "file": 6426451,
+     "pos": [
+      11.5,
+      11.5,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "pier",
+     "option": 325,
+     "component": 32,
+     "file": 6426451,
+     "pos": [
+      11.495,
+      -11.5,
+      0.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "pier",
+     "option": 325,
+     "component": 33,
+     "file": 6426451,
+     "pos": [
+      -11.5,
+      -11.495,
+      0.0
+     ],
+     "yaw": -180
+    },
+    {
+     "role": "ceiling",
+     "option": 365,
+     "component": 64,
+     "file": 6426447,
+     "pos": [
+      0.0,
+      0.0,
+      7.0
+     ],
+     "yaw": 0
+    }
+   ]
+  },
+  "stairsL": {
+   "room": 10,
+   "parts": [
+    {
+     "role": "floor",
+     "option": 437,
+     "component": 51,
+     "file": 6426464,
+     "pos": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "wall",
+     "option": 342,
+     "component": 52,
+     "file": 6426504,
+     "pos": [
+      -12.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "door",
+     "option": 744,
+     "component": 52,
+     "file": 6426483,
+     "pos": [
+      -12.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "wall",
+     "option": 338,
+     "component": 53,
+     "file": 6426505,
+     "pos": [
+      -0.0,
+      12.0,
+      0.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "wall",
+     "option": 338,
+     "component": 54,
+     "file": 6426505,
+     "pos": [
+      12.0,
+      0.0,
+      0.0
+     ],
+     "yaw": -180
+    },
+    {
+     "role": "wall",
+     "option": 338,
+     "component": 55,
+     "file": 6426505,
+     "pos": [
+      -0.0,
+      -12.0,
+      0.0
+     ],
+     "yaw": -90
+    },
+    {
+     "role": "stairs",
+     "option": 432,
+     "component": 56,
+     "file": 6426472,
+     "pos": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "ceiling",
+     "option": 436,
+     "component": 57,
+     "file": 6426449,
+     "pos": [
+      -0.0,
+      0.0,
+      19
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "wall",
+     "option": 351,
+     "component": 26,
+     "file": 6426482,
+     "pos": [
+      -12.0,
+      0.0,
+      12.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "door",
+     "option": 742,
+     "component": 26,
+     "file": 6426483,
+     "pos": [
+      -12.0,
+      0.0,
+      12.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "wall",
+     "option": 352,
+     "component": 27,
+     "file": 6426503,
+     "pos": [
+      0.0,
+      12.0,
+      12.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "wall",
+     "option": 352,
+     "component": 28,
+     "file": 6426503,
+     "pos": [
+      0.0,
+      -12.0,
+      12.0
+     ],
+     "yaw": -90
+    },
+    {
+     "role": "wall",
+     "option": 352,
+     "component": 29,
+     "file": 6426503,
+     "pos": [
+      12.0,
+      0.0,
+      12.0
+     ],
+     "yaw": -180
+    }
+   ]
+  },
+  "stairsR": {
+   "room": 50,
+   "parts": [
+    {
+     "role": "ceiling",
+     "option": 436,
+     "component": 216,
+     "file": 6426449,
+     "pos": [
+      -0.0,
+      0.0,
+      19
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "floor",
+     "option": 437,
+     "component": 217,
+     "file": 6426464,
+     "pos": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "stairs",
+     "option": 825,
+     "component": 218,
+     "file": 6986551,
+     "pos": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "wall",
+     "option": 342,
+     "component": 219,
+     "file": 6426504,
+     "pos": [
+      -12.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "door",
+     "option": 744,
+     "component": 219,
+     "file": 6426483,
+     "pos": [
+      -12.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "wall",
+     "option": 338,
+     "component": 220,
+     "file": 6426505,
+     "pos": [
+      -0.0,
+      12.0,
+      0.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "wall",
+     "option": 338,
+     "component": 221,
+     "file": 6426505,
+     "pos": [
+      12.0,
+      0.0,
+      0.0
+     ],
+     "yaw": -180
+    },
+    {
+     "role": "wall",
+     "option": 338,
+     "component": 222,
+     "file": 6426505,
+     "pos": [
+      -0.0,
+      -12.0,
+      0.0
+     ],
+     "yaw": -90
+    },
+    {
+     "role": "wall",
+     "option": 351,
+     "component": 26,
+     "file": 6426482,
+     "pos": [
+      -12.0,
+      0.0,
+      12.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "door",
+     "option": 742,
+     "component": 26,
+     "file": 6426483,
+     "pos": [
+      -12.0,
+      0.0,
+      12.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "wall",
+     "option": 352,
+     "component": 27,
+     "file": 6426503,
+     "pos": [
+      0.0,
+      12.0,
+      12.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "wall",
+     "option": 352,
+     "component": 28,
+     "file": 6426503,
+     "pos": [
+      0.0,
+      -12.0,
+      12.0
+     ],
+     "yaw": -90
+    },
+    {
+     "role": "wall",
+     "option": 352,
+     "component": 29,
+     "file": 6426503,
+     "pos": [
+      12.0,
+      0.0,
+      12.0
+     ],
+     "yaw": -180
+    }
+   ]
+  },
+  "upper": {
+   "room": 7,
+   "parts": [
+    {
+     "role": "floor",
+     "option": 314,
+     "component": 13,
+     "file": 6426462,
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "wall",
+     "option": 329,
+     "component": 14,
+     "file": 6426485,
+     "pos": [
+      -6.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "role": "wall",
+     "option": 366,
+     "component": 15,
+     "file": 6426484,
+     "pos": [
+      0.0,
+      6.0,
+      0.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "door",
+     "option": 738,
+     "component": 15,
+     "file": 6426483,
+     "pos": [
+      0.0,
+      6.0,
+      0.0
+     ],
+     "yaw": 90
+    },
+    {
+     "role": "wall",
+     "option": 329,
+     "component": 16,
+     "file": 6426485,
+     "pos": [
+      6.0,
+      0.0,
+      0.0
+     ],
+     "yaw": -180
+    },
+    {
+     "role": "wall",
+     "option": 329,
+     "component": 17,
+     "file": 6426485,
+     "pos": [
+      0.0,
+      -6.0,
+      0.0
+     ],
+     "yaw": -90
+    },
+    {
+     "role": "ceiling",
+     "option": 345,
+     "component": 18,
+     "file": 6426444,
+     "pos": [
+      0.0,
+      0.0,
+      7.0
+     ],
+     "yaw": 0
+    }
+   ]
+  }
+ }
+}

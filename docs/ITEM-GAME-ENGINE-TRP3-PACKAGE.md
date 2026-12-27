@@ -1,6 +1,6 @@
 # TRP3 道具装配：工作流、内部对象与事件
 
-状态：0.1.1 已在 WoW 12.1.0 / TRP3E 1061 跑通启动与自动基准；当前[完整候选](../items/performance-lab/README.md)为 0.2.0 有界纹理粒子及此前启动、音频和 Esc/关闭修复。第 4 节列实际生成的六个工作流，其余仍含后续规则设计；API 以引擎 README 为准。启动宏 253 字节，上限 255 字节，原生 0.1 秒延时必需。两个踩坑、版本和故障定位见[维护指南](ITEM-GAME-MAINTENANCE.md)、[FAQ](ITEM-GAME-FAQ.md)。
+状态：0.1.1 已在 WoW 12.1.0 / TRP3E 1061 跑通启动与自动基准；当前[完整候选](../examples/performance-lab/README.md)为 0.2.0 有界纹理粒子及此前启动、音频和 Esc/关闭修复。第 4 节列实际生成的六个工作流，其余仍含后续规则设计；API 以引擎 README 为准。启动宏 253 字节，上限 255 字节，原生 0.1 秒延时必需。两个踩坑、版本和故障定位见[维护指南](ITEM-GAME-MAINTENANCE.md)、[FAQ](ITEM-GAME-FAQ.md)。
 
 本文供引擎和构建器维护者使用；游戏作者从[游戏开发接入指南](ITEM-GAME-DEVELOPER-GUIDE.md)开始，只提交配置和 game.lua，以下工作流/内部对象由模板自动装配。
 
@@ -237,12 +237,12 @@ Lua 效果的局部变量不会自动跨效果共享。引擎通过经过验证�
 
 | 结论 | 源码 |
 | --- | --- |
-| 使用字段和专家事件仅有使用/销毁 | [Items/Editor/Normal.lua](../references/total-rp-3-extended/totalRP3_Extended_Tools/Items/Editor/Normal.lua)，`storeDataMain`、`linksStructure` |
-| 普通物品不显示游戏事件列表 | [Links.lua](../references/total-rp-3-extended/totalRP3_Extended_Tools/Links/Links.lua)，`editor.load` |
-| 使用对象上下文、使用后事件、手动销毁条件 | [Inventory.lua](../references/total-rp-3-extended/totalRP3_Extended/Inventory/Inventory.lua)，`doUseSlot`、`removeSlotContent` |
-| 同对象/父容器工作流语义，custom 初始化、入口节点 | [ScriptGeneration.lua](../references/total-rp-3-extended/totalRP3_Extended/Script/ScriptGeneration.lua)，`runWorkflow`、`generateCode`、`executeClassScript` |
-| 内部对象类型与 ID 无空格要求 | [Inner.lua](../references/total-rp-3-extended/totalRP3_Extended_Tools/Inner/Inner.lua)，`createInnerObject`、`addInnerObject` |
-| 文档页数据、打开关闭及父物品上下文 | [Document/Editor/Normal.lua](../references/total-rp-3-extended/totalRP3_Extended_Tools/Document/Editor/Normal.lua)，`saveCurrentPage`；[Document.lua](../references/total-rp-3-extended/totalRP3_Extended/Document/Document.lua) |
-| 事件名与完整定义 ID | [Main.lua](../references/total-rp-3-extended/totalRP3_Extended/Main.lua)，`TRP3_Extended.Events`、`getFullID` |
-| 导入只登记定义，添加到背包是独立动作 | [List.lua](../references/total-rp-3-extended/totalRP3_Extended_Tools/List/List.lua)，`importFunction`、添加物品动作 |
-| `WORKFLOW_ON_LOADED` 属于插件启动序列 | [totalRP3.lua](../references/total-rp-3/totalRP3/totalRP3.lua) |
+| 使用字段和专家事件仅有使用/销毁 | [Items/Editor/Normal.lua](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended_Tools/Items/Editor/Normal.lua)，`storeDataMain`、`linksStructure` |
+| 普通物品不显示游戏事件列表 | [Links.lua](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended_Tools/Links/Links.lua)，`editor.load` |
+| 使用对象上下文、使用后事件、手动销毁条件 | [Inventory.lua](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended/Inventory/Inventory.lua)，`doUseSlot`、`removeSlotContent` |
+| 同对象/父容器工作流语义，custom 初始化、入口节点 | [ScriptGeneration.lua](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended/Script/ScriptGeneration.lua)，`runWorkflow`、`generateCode`、`executeClassScript` |
+| 内部对象类型与 ID 无空格要求 | [Inner.lua](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended_Tools/Inner/Inner.lua)，`createInnerObject`、`addInnerObject` |
+| 文档页数据、打开关闭及父物品上下文 | [Document/Editor/Normal.lua](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended_Tools/Document/Editor/Normal.lua)，`saveCurrentPage`；[Document.lua](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended/Document/Document.lua) |
+| 事件名与完整定义 ID | [Main.lua](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended/Main.lua)，`TRP3_Extended.Events`、`getFullID` |
+| 导入只登记定义，添加到背包是独立动作 | [List.lua](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended_Tools/List/List.lua)，`importFunction`、添加物品动作 |
+| `WORKFLOW_ON_LOADED` 属于插件启动序列 | [totalRP3.lua](https://github.com/Total-RP/Total-RP-3/blob/d4a4a05eee1a5813e6e958126251574310ac6922/totalRP3/totalRP3.lua) |

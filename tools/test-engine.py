@@ -16,7 +16,7 @@ try:
 except ImportError:
     raise SystemExit('Install test runtime: python -m pip install --target .local-tools/python -r tools/requirements-test.txt')
 
-MODULES = ['core', 'math3d', 'particles3d', 'pixel-materials', 'surface-effects3d', 'scene3d', 'view3d', 'telemetry', 'host', 'surface-actors', 'surface', 'view', 'input', 'world', 'audio', 'effects', 'runtime']
+MODULES = ['core', 'math3d', 'particles3d', 'pixel-materials', 'surface-effects3d', 'spatial3d', 'world3d', 'scene3d', 'view3d', 'telemetry', 'host', 'surface-actors', 'surface', 'view', 'input', 'world', 'audio', 'effects', 'runtime']
 
 class EngineTests(unittest.TestCase):
     item_dir = 'performance-lab'
@@ -26,8 +26,8 @@ class EngineTests(unittest.TestCase):
         self.lua.execute('E={}'); self.E = self.lua.globals().E
         for name in MODULES:
             self.lua.execute((ROOT / f'framework/item-game/{name}.lua').read_text('utf-8'))(self.E, self.lua.globals())
-        self.content = self.E.JSON.decode((ROOT / f'items/{self.item_dir}/content.json').read_text('utf-8'))
-        manifest = json.loads((ROOT / f'items/{self.item_dir}/item.json').read_text('utf-8'))
+        self.content = self.E.JSON.decode((ROOT / f'examples/{self.item_dir}/content.json').read_text('utf-8'))
+        manifest = json.loads((ROOT / f'examples/{self.item_dir}/item.json').read_text('utf-8'))
         manifest['sourceHash'] = 'MOCK_FUNCTIONAL_TEST_ONLY'
         self.manifest = self.E.JSON.decode(json.dumps(manifest, ensure_ascii=False))
         self.lua.globals().manifest = self.manifest
@@ -305,7 +305,7 @@ session.stop("again")
 
     def test_benchmark_suite_and_log_export_are_structured(self):
         self.content.benchmark.warmup=.04; self.content.benchmark.duration=.08
-        self.start((ROOT/'items/performance-lab/game.lua').read_text('utf-8'))
+        self.start((ROOT/'examples/performance-lab/game.lua').read_text('utf-8'))
         self.lua.execute('Mock.click("自动基准")');self.advance(6)
         self.lua.execute('assert(session.paused);assert(not session.perf.phase)')
         log=self.lua.globals().session.perf.export()
@@ -320,14 +320,14 @@ session.stop("again")
     def test_model_load_failure_is_not_performance_pass(self):
         self.content.benchmark.warmup=.02;self.content.benchmark.duration=.05
         self.lua.execute('Mock.modelsNeverLoad=true')
-        s=self.start((ROOT/'items/performance-lab/game.lua').read_text('utf-8'))
+        s=self.start((ROOT/'examples/performance-lab/game.lua').read_text('utf-8'))
         self.lua.execute('Mock.click("模型/场景")');self.advance(.2)
         records=[json.loads(line) for line in s.perf.export().splitlines()]
         end=next(r for r in records if r['type']=='phase.end')
         self.assertEqual(end['data']['status'],'models_not_verified')
 
     def test_generated_package_compiles_with_lua51(self):
-        data=json.loads((ROOT/'items/performance-lab/dist/item.decoded.json').read_text('utf-8'))
+        data=json.loads((ROOT/'examples/performance-lab/dist/item.decoded.json').read_text('utf-8'))
         for name,expected in data['summary']['sourceFiles'].items():
             canonical=(ROOT/f'framework/item-game/{name}.lua').read_text('utf-8').encode('utf-8')
             self.assertEqual(hashlib.sha256(canonical).hexdigest(),expected,'stale distribution: rebuild before tests')
@@ -346,6 +346,60 @@ session.stop("again")
         self.start('return function(ctx)return {onStart=function()end,onFixedUpdate=function(dt,i)if i.attackPressed then Mock.edges=(Mock.edges or 0)+1 end end}end')
         self.lua.execute('session.input.acquire();local f=session.view.frame;f.scripts.OnKeyDown(f,"J");f.scripts.OnKeyUp(f,"J")')
         self.advance(.05);self.assertEqual(self.lua.globals().Mock.edges,1)
+
+    def test_keyboard_poll_uses_physical_state_and_text_focus_is_authoritative(self):
+        self.start()
+        self.lua.execute('''
+IsKeyDown=function(key,excludeBindingState)assert(excludeBindingState==true);return key=="W"end
+assert(session.host.keyDown("W")==true and session.host.keyDown("A")==false)
+ChatFrameUtil.GetActiveWindow=function()return {HasFocus=function()return true end}end
+assert(not session.host.textFocused(),"an active chat window must not override an authoritative nil focus")
+GetCurrentKeyBoardFocus=nil
+assert(session.host.textFocused())
+ChatFrameUtil.GetActiveWindow=function()return {HasFocus=function()return false end}end
+assert(not session.host.textFocused())
+IsKeyDown=function(key,extra)if extra~=nil then error("legacy signature")end;return key=="W"end
+assert(session.host.keyDown("W")==true)
+''')
+
+    def test_capture_recovers_after_text_focus_but_respects_explicit_release(self):
+        self.lua.execute('Mock.externalFocus=true;GetCurrentKeyBoardFocus=function()return Mock.externalFocus and {} or nil end')
+        self.start('return function(ctx)return {onStart=function()ctx.input.acquire()end}end')
+        self.lua.execute('assert(session.input.mode=="observe" and session.input.wantsCapture())')
+        self.advance(.05);self.lua.execute('Mock.externalFocus=false');self.advance(.3)
+        self.lua.execute('''
+assert(session.input.mode=="capture" and session.view.frame.keyboard)
+Mock.externalFocus=true
+''')
+        self.advance(.03)
+        self.lua.execute('assert(session.input.mode=="observe" and session.input.wantsCapture());Mock.externalFocus=false')
+        self.advance(.3)
+        self.lua.execute('assert(session.input.mode=="capture");session.input.release()')
+        self.advance(.5)
+        self.lua.execute('assert(session.input.mode=="observe" and not session.input.wantsCapture())')
+
+    def test_pending_capture_survives_pause_and_api_failure(self):
+        self.lua.execute('''
+Mock.failKeyboard=true
+local mt=getmetatable(UIParent).__index;local original=mt.EnableKeyboard
+mt.EnableKeyboard=function(self,enabled)if enabled and Mock.failKeyboard then error("temporary keyboard failure")end;return original(self,enabled)end
+''')
+        self.start('return function(ctx)return {onStart=function()ctx.input.acquire()end}end')
+        self.lua.execute('''
+assert(session.input.wantsCapture() and session.input.mode=="observe")
+session.pause("pending");Mock.failKeyboard=false;session.resume()
+assert(session.input.mode=="capture")
+session.stop("done");assert(not session.input.wantsCapture() and not session.view.frame.keyboard)
+assert(session.input.acquire()==false)
+''')
+
+    def test_confirmed_physical_release_recovers_missing_key_up(self):
+        self.start('return function(ctx)return {onStart=function()ctx.input.acquire()end}end')
+        self.lua.execute('''
+local f=session.view.frame;f:GetScript("OnKeyDown")(f,"J");Mock.keys.J=true
+session.input.poll();assert(session.input.snapshot().attackHeld)
+Mock.keys.J=false;session.input.poll();assert(not session.input.snapshot().attackHeld)
+''')
 
     def test_newer_save_is_preserved_instead_of_restoring_old_backup(self):
         self.lua.execute('item.vars.IG_SAVE_V1=E.JSON.encode({gameId=manifest.gameId,schemaVersion=1,gameSaveVersion=2,revision=8,game={future=true}});item.vars.IG_SAVE_BACKUP_V1=E.JSON.encode({gameId=manifest.gameId,schemaVersion=1,gameSaveVersion=1,game={old=true}})')
@@ -501,7 +555,7 @@ session.stop("test");assert(not Mock.sounds[third] and Mock.sounds[foreign]);ass
     def test_bgm_test_button_with_music_disabled_records_native_load(self):
         self.lua.execute('Mock.cvars.Sound_EnableMusic="0"')
         self.content.benchmark.warmup=.04;self.content.benchmark.duration=.08
-        self.start((ROOT/'items/performance-lab/game.lua').read_text('utf-8'))
+        self.start((ROOT/'examples/performance-lab/game.lua').read_text('utf-8'))
         self.lua.execute('Mock.click("BGM测试")')
         self.advance(.2)
         records=[json.loads(line) for line in self.lua.globals().session.perf.export().splitlines()]
@@ -525,7 +579,7 @@ session.stop("test");assert(not Mock.sounds[third] and Mock.sounds[foreign]);ass
         self.lua.execute('LibStub={};function LibStub:NewLibrary(name,minor)self.library={};return self.library end')
         self.lua.execute(fixture.read_text('utf-8'))
         alphabet='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789()'
-        package_path=getattr(self,'package_path',ROOT/f'items/{self.item_dir}/dist/item.t3e.txt')
+        package_path=getattr(self,'package_path',ROOT/f'examples/{self.item_dir}/dist/item.t3e.txt')
         text=package_path.read_text('utf-8').strip()[1:]
         bits=value=0;compressed=bytearray()
         for c in text:

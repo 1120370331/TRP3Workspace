@@ -1,0 +1,26 @@
+{
+  "environment": "Lua 5.1 mock-free geometry benchmark; not WoW FPS",
+  "nodes": 400,
+  "queries": 600,
+  "warmupQueries": 20,
+  "sameResults": true,
+  "sourceHashes": {
+    "scene3d": "af64035e07f058e9e32e206fbcb9d40f657c15b1325da555c944ec2e6a16caee",
+    "spatial3d": "c4beeaaf696f7407266b2c2fa8428a2fa27c28aa0e987d08835e6c51ce16d8f0",
+    "world3d": "f14ace34312e880c1b3e6c1b0bd36d2c8c61fcbe0e36d3e92ade53141576a37a"
+  },
+  "results": {
+    "fullScan": {
+      "meanMs": 0.5689655172413793,
+      "p95Ms": 1.0000000000000009,
+      "meanCandidates": 400,
+      "resultHash": "1adb2507aeeb120eb6c14bcb19f70652cae2ba3cf790d1aeddfd909a8b3df146"
+    },
+    "indexed": {
+      "meanMs": 0.018965517241379327,
+      "p95Ms": 0,
+      "meanCandidates": 2,
+      "resultHash": "1adb2507aeeb120eb6c14bcb19f70652cae2ba3cf790d1aeddfd909a8b3df146"
+    }
+  }
+}

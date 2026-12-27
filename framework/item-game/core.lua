@@ -2,7 +2,7 @@
 return function(E, G)
     local error, pcall, setmetatable = G.error, G.pcall, G.setmetatable
     local floor, huge = math.floor, math.huge
-    E.VERSION, E.API_VERSION = "0.5.0", 1
+    E.VERSION, E.API_VERSION = "0.12.1", 1
     E.util = {}
     function E.util.clamp(x, low, high) return math.max(low, math.min(high, x)) end
     function E.util.copy(value, depth)
@@ -68,6 +68,7 @@ return function(E, G)
     end
 
     local JSON = { null = {} }; E.JSON = JSON
+    function JSON.tryDecode(text,maxBytes)return pcall(JSON.decode,text,maxBytes)end
     local escapes = { ['"'] = '\\"', ['\\'] = '\\\\', ['\b'] = '\\b', ['\f'] = '\\f', ['\n'] = '\\n', ['\r'] = '\\r', ['\t'] = '\\t' }
     local function quote(s)
         return '"' .. s:gsub('[%z\1-\31\\"]', function(c) return escapes[c] or string.format('\\u%04x', string.byte(c)) end) .. '"'

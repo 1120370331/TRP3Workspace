@@ -1,0 +1,34 @@
+{
+  "candidateSourceHash": "11b835622ff7304d0ff8e1e0aa62ebae96c9ddb7440142e89e3f6eeef9a248ab",
+  "readerSourceBytes": 25694,
+  "note": "Scene payload sizes exclude the reader. Root-definition JSON sizes include reader and scene, but exclude outer TRP3 database tables and per-instance receipts. Visual numbers are lossless; editor IDs/names are omitted.",
+  "cases": [
+    {
+      "case": "single",
+      "models": 1,
+      "jsonSceneBytes": 548,
+      "binarySceneBytes": 121,
+      "storedSceneBytes": 157,
+      "sceneReductionPercent": 71.4,
+      "standaloneDefinitionJsonBytes": 28502
+    },
+    {
+      "case": "repeated_32",
+      "models": 32,
+      "jsonSceneBytes": 7780,
+      "binarySceneBytes": 731,
+      "storedSceneBytes": 377,
+      "sceneReductionPercent": 95.2,
+      "standaloneDefinitionJsonBytes": 28722
+    },
+    {
+      "case": "equipped_32",
+      "models": 32,
+      "jsonSceneBytes": 52452,
+      "binarySceneBytes": 936,
+      "storedSceneBytes": 513,
+      "sceneReductionPercent": 99.0,
+      "standaloneDefinitionJsonBytes": 28858
+    }
+  ]
+}

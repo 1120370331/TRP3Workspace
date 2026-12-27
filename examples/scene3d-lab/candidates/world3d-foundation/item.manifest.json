@@ -1,0 +1,49 @@
+{
+  "gameId": "scene3d_lab",
+  "slug": "scene3d-lab",
+  "name": "海潮三维试验台",
+  "description": "独立的海潮像素材质、空间运动、表面光效和三维烟花试验台。",
+  "icon": "inv_misc_gem_variety_02",
+  "quality": 3,
+  "rightText": "斯托颂奥术工坊",
+  "showReleaseVersion": true,
+  "actionText": "开启试验台",
+  "rootId": "0909SceneLab001",
+  "publisher": "斯提芬丶九二-金色平原",
+  "createdAt": "09/09/26 10:40:17",
+  "savedAt": "09/09/26 11:38:15",
+  "objectVersion": 2,
+  "releaseVersion": "0.2.0-test",
+  "engineApiVersion": 1,
+  "engine": "../../framework/item-game",
+  "modules": {
+    "ui": "src/ui.lua",
+    "materials": "src/materials.lua",
+    "fireworks": "src/fireworks.lua",
+    "pixel_art": "src/pixel-art.lua",
+    "world": "src/world.lua"
+  },
+  "saveVersion": 1,
+  "entry": "game.lua",
+  "content": "content.json",
+  "target": {
+    "extendedBuild": 1061,
+    "extendedDisplayVersion": "2.3.5",
+    "note": "目标沿用已核对的 TRP3E 1061；当前 3D 适配器需客户端验收。"
+  },
+  "helpText": "海潮三维试验台\n\n独立于魔方的测试道具，不读取魔方存档。\n\n材质与光效：选择三个主体，更换六种点阵、旋转UV、解除绑定、转动父节点；空间运动依次切换关闭、模型移动、镜头移动，并显示世界空间拖尾。光效开关启用轮廓光近似、脉冲和距离雾。\n\n粒子与烟花：选择五式烟花与密度，支持混合燃放、自动控量、停止清场、四阶段固定负载对照及导出日志。3³/5³/7³网格提供独立的几何负载。\n\n右键拖动观察，滚轮缩放，左键选择材质主体。Esc暂停；关闭保存试验页、镜头及烟花偏好，重开不恢复正在播放的特效。WoW实际帧率须在客户端复测。\n\n0.2.0：新增“箱庭漫游”。WASD移动，右键旋转镜头；E点亮附近晶石，M标记脚下。远处遗迹与返回营地可验证跨区域加载；地图改动和位置可保存。逻辑地图1280×1280，只驻留附近最多25块，每宿主帧最多处理2块。当前是平面地形上的AABB滑动碰撞原型，不包含跳跃、坡地导航或多人同步。",
+  "packages": [
+    "surface",
+    "particles3d",
+    "pixel-materials",
+    "surface-effects3d",
+    "world3d"
+  ],
+  "build": {
+    "profile": "development",
+    "budgets": {
+      "sourceBytes": 310000,
+      "exportCharacters": 120000
+    }
+  }
+}

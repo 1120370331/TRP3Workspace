@@ -5,7 +5,7 @@ The setter counter intentionally wraps the mock's native property methods.
 """
 import sys,json,statistics,hashlib,argparse
 from pathlib import Path
-root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'items/arcane-cube/tests'))
+root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'examples/arcane-cube/tests'))
 from harness import CubeHarness
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--adapter-bundle',type=Path,help='Use only the view3d module from a trusted development bundle, keeping the current game and geometry identical.')

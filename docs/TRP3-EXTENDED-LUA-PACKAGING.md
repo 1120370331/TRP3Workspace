@@ -4,7 +4,7 @@
 
 本文规定如何把仓库中的 Lua 源文件装配为 Total RP 3: Extended（下称 TRP3E）根物品，生成以 `!` 开头的短导入字符串，并在后续发布中保持同一作者、同一对象身份和可比较的递增版本。
 
-已提供游戏专用 `tools/build-item-game.mjs` 和 `tools/lib/trp3-codec.mjs`，可生成完整性能测试道具；包含数字/字符串键保留、Lua 5.1 语法检查、已用效果的安全扫描、回读和发行版本比较。当前命令见[性能项目说明](../items/performance-lab/README.md)与[维护指南](ITEM-GAME-MAINTENANCE.md)。下文通用 `build-trp3-item.mjs` 和对应 schema 仍为规划，不能照抄其拟定命令。
+已提供游戏专用 `tools/build-item-game.mjs` 和 `tools/lib/trp3-codec.mjs`，可生成完整性能测试道具；包含数字/字符串键保留、Lua 5.1 语法检查、已用效果的安全扫描、回读和发行版本比较。当前命令见[性能项目说明](../examples/performance-lab/README.md)与[维护指南](ITEM-GAME-MAINTENANCE.md)。普通（不依赖 ItemGame 引擎）道具使用 `tools/build-trp3-item.mjs`，样例见[虚空触手滤镜](../examples/tentacle-filter/README.md)；下述通用清单字段与第 6 节结构由它实现，`--previous` 与目标配置选择仍待补齐。
 
 ItemGame 0.1.1 已在 WoW 12.1.0 / TRP3E 1061 跑通启动和自动基准。这个样本没有验收全部升级、重登存档和双客户端交易；0.1.4 启动误退出、BGM 和 Esc/关闭修复仍需复测。
 
@@ -12,7 +12,7 @@ ItemGame 0.1.1 已在 WoW 12.1.0 / TRP3E 1061 跑通启动和自动基准。这�
 | --- | --- |
 | 独立维护可粘贴到 TRP3E 的 Lua 脚本 | 已支持 |
 | 解码 TRP3E 短导入字符串并输出可读 JSON | 已实现，见 `tools/decode-trp3-export.mjs` |
-| 根据 Lua 和清单构造 TRP3E 根物品 | 游戏专用 builder 已实现；通用 build-trp3-item.mjs 未实现 |
+| 根据 Lua 和清单构造 TRP3E 根物品 | 游戏专用 builder 已实现；普通（无引擎）道具使用 `tools/build-trp3-item.mjs`，样例见 `examples/tentacle-filter/` |
 | AceSerializer 编码、压缩和可打印编码 | codec 已实现，支持类型保留回读；原生 AceSerializer 参考检查通过 |
 | 固定根 ID、固定创建者、递增对象版本 | 游戏 builder 校验清单；--previous 检查发行身份、版本递增和有效变化 |
 | 游戏内导入后使用、启动与自动负载 | 已有上述首轮实机样本，不能外推其他客户端 |
@@ -274,33 +274,27 @@ output     = "!" + printable
 
 现有 `tools/decode-trp3-export.mjs` 已验证上述解码路径，但它是静态分析工具，不执行导入包中的 Lua。
 
-## 9. 拟定构建器接口
+## 9. 构建器接口
 
-建议新增：
-
-```text
-schemas/trp3-item.schema.json
-tools/build-trp3-item.mjs
-tools/lib/ace-serializer.mjs
-tools/lib/libdeflate-print.mjs
-tools/lib/trp3-object.mjs
-tools/lib/trp3-security.mjs
-```
-
-拟定命令：
+普通道具（不需要 ItemGame 引擎）已实现 `tools/build-trp3-item.mjs`，样例为 `examples/tentacle-filter/`：
 
 ```powershell
-node tools/build-trp3-item.mjs items/example-item/item.json
+node tools/build-trp3-item.mjs examples/tentacle-filter/item.json [--profile release|development] [--out dir] [--verify-only] [--saved-at timestamp]
 ```
 
-建议选项：
+新建时优先用 `npm run new` 和 `npm run build -- items/<slug>`，详见[作品目录说明](../items/README.md)。普通道具有两种入口。
+
+- `entry.mode = "script"` 是新建命令的默认选择。只读 `entry.source` 指向的一份 Lua 脚本体，在 `onUse` 中直接执行。见[签筒](../examples/lucky-draw/main.lua)。
+- `entry.mode = "ui"` 读取 `entry.source` 与 `modules`。模块按名字排序安装，每个文件返回 `function(M, G)`，最后调用 `M.boot(args)`。工作流依次执行短宏、延时 0.1 秒、脚本。未写 mode 的旧清单沿用这种模式。
+
+两者复用 `tools/lib/trp3-codec.mjs` 和 `tools/lib/trp3-item.mjs`，在写出前完成 Lua 5.1 语法检查、权限元数据扫描、Ace 类型化回读和源码逐字节比较。底层构建器参数如下。
 
 ```text
---out <dir>                 覆盖默认 dist 目录
---saved-at <timestamp>      显式、可复现的 MD.SD
---verify-only               不写新包，只验证现有产物
---previous <report.json>    校验根 ID、作者和版本递增
---target-profile <name>     选择仓库登记的 TRP3E 兼容配置
+--out <dir>                 覆盖默认 dist 目录（已实现）
+--saved-at <timestamp>      显式、可复现的 MD.SD（已实现）
+--verify-only               不写新包，只验证现有产物（已实现）
+--previous <report.json>    校验根 ID、作者和版本递增（待实现）
+--target-profile <name>     选择仓库登记的 TRP3E 兼容配置（待实现）
 ```
 
 成功输出：
@@ -428,12 +422,12 @@ tuple[4]       == target.extendedDisplayVersion
 
 | 结论 | 源码位置 |
 | --- | --- |
-| 短导出元组、`|` 转义、压缩和 `EncodeForPrint` | [`List/List.lua`](../references/total-rp-3-extended/totalRP3_Extended_Tools/List/List.lua)，导出动作 |
-| 短导入的反向处理和版本比较 | [`List/List.lua`](../references/total-rp-3-extended/totalRP3_Extended_Tools/List/List.lua)，`importFunction` 与导入按钮 |
-| 保存时 `MD.V` 自增并更新 `SB/SD/tV/dV` | [`Tools/Main.lua`](../references/total-rp-3-extended/totalRP3_Extended_Tools/Main.lua)，`doSave` |
-| 新物品的 `CB/CD/SB/SD/V` 初始值 | [`Items/Items.lua`](../references/total-rp-3-extended/totalRP3_Extended_Tools/Items/Items.lua)，`getBlankItemData` |
-| `player_id` 的角色名和服务器名组成规则 | [`Core/Globals.lua`](../references/total-rp-3/totalRP3/Core/Globals.lua)，`globals.build` |
-| `script` 效果取得 `args[1]` 并调用 Lua 沙盒 | [`ScriptEffects.lua`](../references/total-rp-3-extended/totalRP3_Extended/Script/ScriptEffects.lua) 与 [`ScriptGeneration.lua`](../references/total-rp-3-extended/totalRP3_Extended/Script/ScriptGeneration.lua) |
-| 专家模式 `LI.OU` 优先于 `US.SC` | [`Inventory.lua`](../references/total-rp-3-extended/totalRP3_Extended/Inventory/Inventory.lua)，`doUseSlot` |
-| 脚本效果的安全分组和对象安全扫描 | [`Security.lua`](../references/total-rp-3-extended/totalRP3_Extended/Security.lua)，`transposition` 与 `computeSecurity` |
+| 短导出元组、`|` 转义、压缩和 `EncodeForPrint` | [`List/List.lua`](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended_Tools/List/List.lua)，导出动作 |
+| 短导入的反向处理和版本比较 | [`List/List.lua`](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended_Tools/List/List.lua)，`importFunction` 与导入按钮 |
+| 保存时 `MD.V` 自增并更新 `SB/SD/tV/dV` | [`Tools/Main.lua`](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended_Tools/Main.lua)，`doSave` |
+| 新物品的 `CB/CD/SB/SD/V` 初始值 | [`Items/Items.lua`](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended_Tools/Items/Items.lua)，`getBlankItemData` |
+| `player_id` 的角色名和服务器名组成规则 | [`Core/Globals.lua`](https://github.com/Total-RP/Total-RP-3/blob/d4a4a05eee1a5813e6e958126251574310ac6922/totalRP3/Core/Globals.lua)，`globals.build` |
+| `script` 效果取得 `args[1]` 并调用 Lua 沙盒 | [`ScriptEffects.lua`](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended/Script/ScriptEffects.lua) 与 [`ScriptGeneration.lua`](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended/Script/ScriptGeneration.lua) |
+| 专家模式 `LI.OU` 优先于 `US.SC` | [`Inventory.lua`](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended/Inventory/Inventory.lua)，`doUseSlot` |
+| 脚本效果的安全分组和对象安全扫描 | [`Security.lua`](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended/Security.lua)，`transposition` 与 `computeSecurity` |
 | 已验证导出样本的元数据和尺寸 | [`abyss-aquarium-technical.md`](research/abyss-aquarium-technical.md) |

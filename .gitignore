@@ -20,3 +20,25 @@ node_modules/
 .search-index/
 .serena/
 temp/
+.tmp-ssh/
+.env
+.env.*
+*.pem
+*.key
+
+# Work in progress and generated diagnostics for newly authored items.
+/private/
+/items/*/dist/*
+!/items/*/dist/*.t3e.txt
+!/items/*/dist/*report.json
+
+# Large local renders, client assets and archived Blender exports.
+/tools/wow-housing/designs/*/*.png
+/tools/wow-housing/designs/*/*.zip
+/tools/wow-housing/designs/*/*.html
+/tools/wow-housing/dist/*.zip
+!/tools/wow-housing/dist/*.wowplan.zip
+!/tools/wow-housing/dist/TRP3StudioBridge-1.0.0-Stilltide.zip
+!/tools/wow-housing/dist/WoWHousingGuide-0.5.3.zip
+!/tools/wow-housing/dist/wow_housing-0.8.0.zip
+!/tools/wow-housing/dist/TRP3-Studio-0.13.0-test.zip

@@ -1,0 +1,398 @@
+{
+  "simulationHz": 30,
+  "presentation": "game",
+  "hideHostFooter": true,
+  "viewport": {
+    "width": 1100,
+    "height": 640
+  },
+  "limits": {
+    "maxEntities": 1,
+    "maxSaveBytes": 2097152
+  },
+  "controls": {
+    "move": [
+      "G"
+    ],
+    "rotate": [
+      "R"
+    ],
+    "scale": [
+      "S"
+    ],
+    "axisX": [
+      "X"
+    ],
+    "axisY": [
+      "Y"
+    ],
+    "axisZ": [
+      "Z"
+    ],
+    "confirm": [
+      "ENTER"
+    ],
+    "focus": [
+      "F",
+      "NUMPADDECIMAL"
+    ],
+    "home": [
+      "HOME"
+    ],
+    "front": [
+      "NUMPAD1"
+    ],
+    "rightView": [
+      "NUMPAD3"
+    ],
+    "top": [
+      "NUMPAD7"
+    ],
+    "hide": [
+      "H"
+    ],
+    "localView": [
+      "NUMPADDIVIDE",
+      "/"
+    ],
+    "workspaceFocus": [
+      "SPACE"
+    ],
+    "toolbar": [
+      "T"
+    ],
+    "sidebar": [
+      "N"
+    ],
+    "render": [
+      "F12"
+    ],
+    "walkForward": [
+      "W"
+    ],
+    "walkBack": [
+      "S"
+    ],
+    "walkLeft": [
+      "A"
+    ],
+    "walkRight": [
+      "D"
+    ],
+    "walkUp": [
+      "E"
+    ],
+    "walkDown": [
+      "Q"
+    ]
+  },
+  "prefabs": {},
+  "actions": {},
+  "levels": {},
+  "assets": {
+    "models": {},
+    "textures": {}
+  },
+  "sounds": {},
+  "music": {},
+  "items": {
+    "photo": {
+      "innerId": "photo",
+      "name": "三维截图",
+      "icon": "inv_misc_map_01",
+      "viewer": "scene"
+    }
+  },
+  "backgrounds": [
+    [7377860,"艾尔文森林","林地 家宅 联盟 Elwynn Forest"],
+    [7490877,"奥格瑞玛","荒漠 家宅 部落 Orgrimmar"],
+    [5932344,"陨圣峪","圣光 洞穴 Hallowfall"],
+    [5344997,"翡翠梦境","森林 自然 Emerald Dream"],
+    [5409944,"阿梅达希尔","世界之树 火焰 Amirdrassil"],
+    [2142255,"提拉加德海峡","海港 库尔提拉斯 Tiragarde"],
+    [131849,"卡拉赞","夜色 城堡 Karazhan"],
+    [318964,"冰冠堡垒","冰雪 巫妖王 Icecrown"],
+    [1476725,"翡翠梦境之路","自然 森林 Dreamway"],
+    [131847,"海加尔山","山地 森林 Hyjal"],
+    [131826,"黑暗神殿","外域 恶魔 Black Temple"],
+    [131851,"熔火之心","火焰 火山 Molten Core"],
+    [534166,"暗月岛","马戏团 Darkmoon"],
+    [651994,"潘达利亚","大陆 Pandaria"],
+    [2143606,"赞达拉","巨魔 海岛 Zandalar"],
+    [2143605,"库尔提拉斯","联盟 海洋 Kul Tiras"],
+    [4669853,"巨龙群岛","龙族 大陆 Dragon Isles"],
+    [3807424,"暗影界","死亡 大陆 Shadowlands"],
+    [131858,"诺森德","冰雪 北境 Northrend"],
+    [131848,"卡利姆多","大陆 部落 Kalimdor"],
+    [131839,"东部王国","大陆 联盟 Eastern Kingdoms"],
+    [5899485,"卡兹阿加","地心之战 Khaz Algar"],
+    [2529512,"黑海岸","暗夜精灵 海岸 Darkshore"],
+    [405445,"吉尔尼斯","狼人 城市 Gilneas"],
+    [1448532,"苏拉玛 · 暗夜要塞","夜色 精灵 Suramar"],
+    [1394867,"翡翠梦魇","森林 腐化 Nightmare"],
+    [4550300,"红玉新生法池","龙族 Life Pools"],
+    [4566643,"碧蓝魔馆","奥术 魔法 Azure Vault"],
+    [5211661,"永恒黎明","时光 巨龙 Infinite"],
+    [5140749,"亚贝鲁斯","龙族 火山 Aberrus"],
+    [6225617,"海妖岛","海岸 风暴 Siren Isle"],
+    [6392587,"安德麦","地精 城市 Undermine"],
+    [5863045,"燧酿酒庄","室内 旅店 Meadery"],
+    [5874076,"圣焰隐修院","圣光 教堂 Priory"],
+    [6918681,"卡雷什","虚空 星空 Karesh"],
+    [5779652,"破晨号","天空 飞船 Dawnbreaker"]
+  ],
+  "modelCatalog": [
+    {
+      "name": "憎恶",
+      "kind": "creatureDisplayID",
+      "id": 28449,
+      "category": "characters"
+    },
+    {
+      "name": "通灵师",
+      "kind": "creatureDisplayID",
+      "id": 96088,
+      "category": "characters"
+    },
+    {
+      "name": "朴素木椅",
+      "kind": "fileID",
+      "id": 198115,
+      "category": "furniture",
+      "path": "world/generic/human/passive doodads/chairs/generalchairloend01.m2"
+    },
+    {
+      "name": "雕花高背椅",
+      "kind": "fileID",
+      "id": 198114,
+      "category": "furniture",
+      "path": "world/generic/human/passive doodads/chairs/generalchairhighend01.m2"
+    },
+    {
+      "name": "铁炉堡长凳",
+      "kind": "fileID",
+      "id": 197274,
+      "category": "furniture",
+      "path": "world/generic/dwarf/passive doodads/benches/ironforgebench_simple01.m2"
+    },
+    {
+      "name": "旅店长桌",
+      "kind": "fileID",
+      "id": 198603,
+      "category": "furniture",
+      "path": "world/generic/human/passive doodads/tables/inntable.m2"
+    },
+    {
+      "name": "旅店小桌",
+      "kind": "fileID",
+      "id": 198604,
+      "category": "furniture",
+      "path": "world/generic/human/passive doodads/tables/inntablesmall.m2"
+    },
+    {
+      "name": "阅读桌",
+      "kind": "fileID",
+      "id": 197579,
+      "category": "furniture",
+      "path": "world/generic/dwarf/passive doodads/tables/readingtable01.m2"
+    },
+    {
+      "name": "矮人书架",
+      "kind": "fileID",
+      "id": 197284,
+      "category": "furniture",
+      "path": "world/generic/dwarf/passive doodads/bookshelves/bookshelfdwarvensimple01.m2"
+    },
+    {
+      "name": "矮人木床",
+      "kind": "fileID",
+      "id": 197266,
+      "category": "furniture",
+      "path": "world/generic/dwarf/passive doodads/beds/dwarvenbed01.m2"
+    },
+    {
+      "name": "矮人木桶",
+      "kind": "fileID",
+      "id": 197238,
+      "category": "camp",
+      "path": "world/generic/dwarf/passive doodads/barrels/dwarvenbarrel01.m2"
+    },
+    {
+      "name": "黑铁货箱",
+      "kind": "fileID",
+      "id": 197150,
+      "category": "camp",
+      "path": "world/generic/darkirondwarf/passive doodads/crates/darkironcrate01.m2"
+    },
+    {
+      "name": "精灵方箱",
+      "kind": "fileID",
+      "id": 197099,
+      "category": "camp",
+      "path": "world/generic/bloodelf/passive doodads/bl_sq_crate_001.m2"
+    },
+    {
+      "name": "人类大帐篷",
+      "kind": "fileID",
+      "id": 197108,
+      "category": "camp",
+      "path": "world/generic/buildings/humantentlarge/humantentlarge.m2"
+    },
+    {
+      "name": "人类中帐篷",
+      "kind": "fileID",
+      "id": 197109,
+      "category": "camp",
+      "path": "world/generic/buildings/humantentmedium/humantentmedium.m2"
+    },
+    {
+      "name": "考古营帐",
+      "kind": "fileID",
+      "id": 197388,
+      "category": "camp",
+      "path": "world/generic/dwarf/passive doodads/excavationtents/excavationtent01.m2"
+    },
+    {
+      "name": "小灯笼",
+      "kind": "fileID",
+      "id": 197442,
+      "category": "lights",
+      "path": "world/generic/dwarf/passive doodads/lanterns/smalllantern01.m2"
+    },
+    {
+      "name": "矿工提灯",
+      "kind": "fileID",
+      "id": 197436,
+      "category": "lights",
+      "path": "world/generic/dwarf/passive doodads/lanterns/mininglamp01.m2"
+    },
+    {
+      "name": "精灵蓝灯",
+      "kind": "fileID",
+      "id": 197083,
+      "category": "lights",
+      "path": "world/generic/bloodelf/passive doodads/be_lantern_blue_001.m2"
+    },
+    {
+      "name": "精灵红灯",
+      "kind": "fileID",
+      "id": 197085,
+      "category": "lights",
+      "path": "world/generic/bloodelf/passive doodads/be_lantern_red_001.m2"
+    },
+    {
+      "name": "兽人营火",
+      "kind": "fileID",
+      "id": 199132,
+      "category": "lights",
+      "path": "world/generic/orc/passive doodads/braziers/orcbrazier_campfire01.m2"
+    },
+    {
+      "name": "暮色巨石",
+      "kind": "fileID",
+      "id": 189499,
+      "category": "nature",
+      "path": "world/azeroth/duskwood/passivedoodads/rocks/duskwoodboulder01.m2"
+    },
+    {
+      "name": "艾尔文灌木",
+      "kind": "fileID",
+      "id": 189692,
+      "category": "nature",
+      "path": "world/azeroth/elwynn/passivedoodads/bush/elwynnbush01.m2"
+    },
+    {
+      "name": "艾尔文松树",
+      "kind": "fileID",
+      "id": 189924,
+      "category": "nature",
+      "path": "world/azeroth/elwynn/passivedoodads/trees/elwynntree01/elwynnpine01.m2"
+    },
+    {
+      "name": "艾尔文冷杉",
+      "kind": "fileID",
+      "id": 189923,
+      "category": "nature",
+      "path": "world/azeroth/elwynn/passivedoodads/trees/elwynnfirtree01.m2"
+    },
+    {
+      "name": "倒落树干",
+      "kind": "fileID",
+      "id": 189915,
+      "category": "nature",
+      "path": "world/azeroth/elwynn/passivedoodads/tree/elwynnlog01.m2"
+    },
+    {
+      "name": "艾尔文树桩",
+      "kind": "fileID",
+      "id": 189939,
+      "category": "nature",
+      "path": "world/azeroth/elwynn/passivedoodads/trees/stumps/elwynntreestump01.m2"
+    },
+    {
+      "name": "暮色木栅栏",
+      "kind": "fileID",
+      "id": 189469,
+      "category": "architecture",
+      "path": "world/azeroth/duskwood/passivedoodads/fence/duskwoodfencesegment.m2"
+    },
+    {
+      "name": "断面石墙",
+      "kind": "fileID",
+      "id": 189477,
+      "category": "architecture",
+      "path": "world/azeroth/duskwood/passivedoodads/fence/rockwallend.m2"
+    },
+    {
+      "name": "半人马石柱",
+      "kind": "fileID",
+      "id": 197117,
+      "category": "architecture",
+      "path": "world/generic/centaur/passive doodads/centaurruins/centaur_pillar01.m2"
+    },
+    {
+      "name": "残破石柱",
+      "kind": "fileID",
+      "id": 197116,
+      "category": "architecture",
+      "path": "world/generic/centaur/passive doodads/centaurruins/centaur_brokepillar01.m2"
+    },
+    {
+      "name": "精灵围栏",
+      "kind": "fileID",
+      "id": 197074,
+      "category": "architecture",
+      "path": "world/generic/bloodelf/passive doodads/be_fence_001.m2"
+    }
+  ],
+  "modelCategories": [
+    {
+      "id": "all",
+      "name": "全部模型"
+    },
+    {
+      "id": "furniture",
+      "name": "家具 / 室内"
+    },
+    {
+      "id": "camp",
+      "name": "营地 / 货物"
+    },
+    {
+      "id": "lights",
+      "name": "灯火 / 氛围"
+    },
+    {
+      "id": "nature",
+      "name": "自然 / 植物"
+    },
+    {
+      "id": "architecture",
+      "name": "围栏 / 建筑"
+    },
+    {
+      "id": "characters",
+      "name": "NPC / 角色"
+    }
+  ]
+}

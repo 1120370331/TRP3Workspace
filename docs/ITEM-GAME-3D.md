@@ -163,7 +163,7 @@ scene.setPixelMaterials("box",nil) -- 解除绑定，恢复原始网格颜色
 
 绑定仅修改显示面片，`node.mesh`、基础碰撞盒与raycast面索引保持原始几何语义。矩形像素块在绑定时生成，变换期间复用；普通未绑定模型继续走原来的投影缓存。显示预算仍使用 `maxScene3DFaces`，预算不足返回false/`pixel_face_budget`并保留旧材质。调用方应检查返回结果。
 
-该方法适合低分辨率像素图案与小型模型；提高点阵分辨率或使用高频噪点会增加面片，不能视为任意高分辨率图片的GPU纹理替代。魔方示例使用24×24、12色和同色色块合并，完整制作文件见 `items/arcane-cube/art/`。
+该方法适合低分辨率像素图案与小型模型；提高点阵分辨率或使用高频噪点会增加面片，不能视为任意高分辨率图片的GPU纹理替代。魔方示例使用24×24、12色和同色色块合并，完整制作文件见 `examples/arcane-cube/art/`。
 
 0.4.2 的矩形UV可指定0–1内的子区域，例如一幅整面图案中的某个魔方格。轴对齐矩形UV与平行四边形网格走快速裁剪，只为相交色块生成面片。2–7阶海潮皮肤分别使用1215、1489、1773、2571、2667、3956个显示面，均在4096预算内；没有为每个格子重复整幅24×24图案。
 
@@ -180,7 +180,7 @@ scene.setPixelMaterials("box",nil) -- 解除绑定，恢复原始网格颜色
 可以只替换旧适配器，保持游戏和几何完全相同来复测：
 
 ```powershell
-python tools/benchmark-scene3d.py --adapter-bundle items/arcane-cube/candidates/tidal-pixels/engine.generated.lua
+python tools/benchmark-scene3d.py --adapter-bundle examples/arcane-cube/candidates/tidal-pixels/engine.generated.lua
 python tools/benchmark-scene3d.py
 ```
 
@@ -210,7 +210,7 @@ scene.particles.setRenderPolicy(nil) -- 恢复固定全量策略
 
 运行时自动把未暂停的宿主帧间隔交给observeFrame；独立使用粒子组件时可直接调用`observeFrame(frameMilliseconds)`。自适应默认关闭。开启后每1秒判断一次：平均帧耗时超过目标125%时降低25%绘制额度，最低25%；连续至少3秒不超过目标105%才恢复一级。单次超过250ms的卡顿不参与调节，无粒子时不调节。它缓解绘制负载，不替代降低CPU模拟开销，也不能把其他插件或游戏场景导致的掉帧归因于本引擎。
 
-魔方普通烟花默认开启自动控量，可以在面板关闭；四阶段对照临时使用固定全量策略并把策略写入阶段元数据，结束或中断后恢复用户的开关选择。统计增加`particles3DQualityScale`、`particles3DQualityDropped`、`particles3DScreenArea`与`particles3DEvictionScans`；质量省略数是总`particles3DRenderDropped`的子集，不能重复相加。
+魔方通关烟花默认开启自动控量；独立三维试验台提供开关。试验台四阶段对照临时使用固定全量策略并把策略写入阶段元数据，结束或中断后恢复用户的开关选择。统计增加`particles3DQualityScale`、`particles3DQualityDropped`、`particles3DScreenArea`与`particles3DEvictionScans`；质量省略数是总`particles3DRenderDropped`的子集，不能重复相加。
 
 ### Shader相关效果的可用边界
 
@@ -233,6 +233,6 @@ local supported=scene.effects.capabilities() -- customGPUShader=false
 
 颜色、emissive/rim/pulse均在0–1内，power为1–8，speed为0–20Hz。脉冲参数每节点最多30Hz更新，按原始源面计算视角系数后应用到各像素片段。颜色版本独立于几何版本：静止模型的脉冲不重新计算投影、深度排序或原生顶点；与粒子混合时也复用几何。移除节点、清场与关闭都会清理光效；暂停不推进光效时钟。未选择此包时`scene.effects`为nil。
 
-魔方“材质试验”中的空间运动按钮依次切换关闭、模型平移、镜头平移/推进；三个模型附带世界空间拖尾。“光效”开关可查看原图与轮廓光/脉冲/雾的区别。退出试验会清理拖尾与光效并恢复原魔方及视角。
+从魔方0.5.1起，材质和特效试验已拆到独立的[海潮三维试验台](../examples/scene3d-lab/README.md)。空间运动按钮依次切换关闭、模型平移、镜头平移/推进；三个模型附带世界空间拖尾。“光效”开关可查看原图与轮廓光/脉冲/雾的区别。切换试验页会清理拖尾与光效，试验台不读写魔方存档；魔方只保留皮肤与通关烟花。
 
 可复测：`python tools/benchmark-spatial-effects.py`。它用上一固定候选的场景/粒子模块作为基线，在同一轨迹上验证量化到7位小数的顶点、颜色输出一致，并比较移动场景与满池发射耗时。参考了[three.js Frustum的包围盒平面判定](https://github.com/mrdoob/three.js/blob/dev/src/math/Frustum.js)；WoW接口边界核对自[Blizzard生成的Texture API文档镜像](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/SimpleTextureBaseAPIDocumentation.lua)。这些参考不构成WoW实机验收证据。

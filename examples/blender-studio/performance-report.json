@@ -1,0 +1,41 @@
+{
+  "environment": "Real Lua 5.1 with a labelled WoW API double. Native call and actor iteration counts only, not FPS or GPU time.",
+  "baseline": "Pre-task 0.4.0-test working files, identified by normalized module hashes",
+  "before": {
+    "moduleHashes": {
+      "model-scene-tools": "5a3b651be023f2f41e432bb2c6bd8c4af67e7f1bd012d0af0ed7e467c54be397",
+      "model-scene": "93595a71214024322fe071dee61bb1c22cd5d89c554de192b6faed4c698f3773"
+    },
+    "documentEdits": 20,
+    "idleActorVisits": 3840,
+    "idleFrames": 120,
+    "models": 32,
+    "nativeCalls": {
+      "SetColorTexture": 20,
+      "SetDesaturation": 640,
+      "SetLightAmbientColor": 20,
+      "SetModelByCreatureDisplayID": 0,
+      "SetPaused": 40,
+      "SetSize": 60
+    }
+  },
+  "after": {
+    "moduleHashes": {
+      "model-scene-tools": "e2bc0c74c41acff0dec4fe6341a0020652a003fe8978a4c1cfb9efa5dce49fcc",
+      "model-scene": "209743ebda0980213126782a0f3979448152636b934691d5bac37ee512b7adde"
+    },
+    "documentEdits": 20,
+    "idleActorVisits": 0,
+    "idleFrames": 120,
+    "models": 32,
+    "nativeCalls": {
+      "SetColorTexture": 0,
+      "SetDesaturation": 0,
+      "SetLightAmbientColor": 0,
+      "SetModelByCreatureDisplayID": 0,
+      "SetPaused": 0,
+      "SetSize": 0
+    }
+  },
+  "candidateSourceHash": "11b835622ff7304d0ff8e1e0aa62ebae96c9ddb7440142e89e3f6eeef9a248ab"
+}

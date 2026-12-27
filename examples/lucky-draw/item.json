@@ -1,0 +1,15 @@
+{
+  "slug": "lucky-draw",
+  "name": "旅人的签筒",
+  "description": "右键抽一条旅途签文。只有你能看见结果，连续两签不会相同。",
+  "icon": "inv_inscription_scroll",
+  "actionText": "抽签",
+  "publisher": "示例-测试服",
+  "rootId": "1227110800Draw1",
+  "createdAt": "27/12/26 11:08:00",
+  "savedAt": "27/12/26 11:08:00",
+  "objectVersion": 1,
+  "releaseVersion": "1.0.0",
+  "target": { "extendedBuild": 1061, "extendedDisplayVersion": "2.3.5" },
+  "entry": { "mode": "script", "source": "main.lua" }
+}

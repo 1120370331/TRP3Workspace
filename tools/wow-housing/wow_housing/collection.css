@@ -1,0 +1,149 @@
+#collectLink,#openSupplies{display:flex;align-items:center;gap:10px;text-decoration:none}
+#collectLink{font-size:14px;white-space:nowrap;border:1px solid #e7c68880;color:#f6dda8;padding:7px 12px;border-radius:5px}
+#collectLink:hover{background:#284b57}
+.place-action{background:#efd4a4;color:#153444;font-weight:600;white-space:nowrap}
+.place-action:hover{background:#ffe6ba}
+.collecting #copyPlacement{display:none}
+#collected{font:13px Consolas,monospace}
+#collected:empty{display:none}
+#openSupplies,.ledger{background:var(--paper);border:1px solid var(--line);box-shadow:0 3px 8px #23394208;border-radius:12px;overflow:hidden}
+#openSupplies{margin-top:18px;padding:17px 20px;color:var(--ink);flex-wrap:wrap}
+#openSupplies b{font-size:16px}
+#openSupplies span{margin-left:auto;color:var(--sea);font-weight:600}
+#openSupplies:hover{border-color:var(--sea)}
+#supplies{display:none;padding-bottom:18px}
+.collecting #supplies{display:block}
+.collecting main>:is(.line,section,#openSupplies,#notice,footer){display:none}
+.ledger-head,.ledger-actions,.meter,.ledger-tools,.ledger-bottom,#filters,#compareNotice{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ledger-head{justify-content:space-between;margin:28px 0 20px}
+.ledger-head h2,#transfer h2{font:700 25px var(--book);letter-spacing:1px;margin:0 0 6px}
+#houseTitle,.ledger-bottom{color:var(--muted);font-size:13px}
+.ledger-actions button{background:var(--paper);border:1px solid #baccc9;padding:9px 15px;font-weight:600;color:var(--sea)}
+.ledger-actions button:hover{background:#e0eeea}
+.ledger-actions .primary{background:var(--sea);border-color:var(--sea);color:white}
+.ledger-actions .primary:hover{background:#15494e}
+.meter{gap:18px 36px;padding:17px 24px;background:linear-gradient(110deg,#142f40,#244a55);color:#dfedec}
+.meter strong{font:700 23px Consolas,monospace;color:#ffe3ae}
+#stockLeft{font:600 19px/1.55 "Microsoft YaHei",sans-serif;color:#ffdfa4}
+#stockStats{font-size:13px}
+.meter>div:first-child{width:clamp(210px,27%,350px)}
+.meter progress{width:100%;margin-top:5px;max-width:none;background:#456570}
+.meter progress::-webkit-progress-value{background:var(--gold)}
+.meter progress::-webkit-progress-bar{background:#456570}
+.meter progress::-moz-progress-bar{background:var(--gold)}
+#saveNote{margin-left:auto;color:#bdd4d2}
+.ledger-tools,.ledger-bottom,#compareNotice{padding:13px 22px;justify-content:space-between}
+#filters{gap:4px}
+#filters button{padding:7px 13px;color:#4e656c}
+#filters button[aria-pressed=true]{background:#dcebe5;color:#15565c;font-weight:bold}
+.ledger-tools .search{margin:0;min-width:210px}
+#compareNotice{color:#705423;background:#fff2d9;padding-block:6px}
+#stockTable th,#stockTable td{padding:8px 20px;text-align:center}
+#stockTable th{border-top-color:#e2e5dd;color:#465d64}
+#stockTable :is(th,td):nth-child(2){text-align:left}
+#stockTable td:nth-child(2){width:35%;white-space:normal}
+#stockTable tr[data-status="ready"]{background:#f0f7f2}
+#stockTable tbody tr:hover{background:#edf3f1}
+#stockTable .item-name{gap:16px;text-align:left;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+#stockTable .item-name small{display:block;font-weight:normal;margin-top:3px}
+#stockTable .thumb{width:55px;filter:drop-shadow(1px 3px 2px #40281222)}
+#stockTable .check{accent-color:var(--sea);width:18px;height:18px;vertical-align:middle}
+#stockTable th:nth-child(4){color:var(--sea);font-weight:bold}
+#stockTable th small{font-weight:normal;margin-left:5px}
+.stock-editor{display:inline-flex;flex-direction:column;vertical-align:middle}
+.stock-editor progress{width:100%;height:4px;margin-top:6px}
+.stock-editor .counter{border-color:#a5bfb9}
+.stock-editor .counter:focus-within{border-color:var(--sea);box-shadow:0 0 0 2px #2a8e801c}
+.stock-editor input:invalid{color:#9a371b;background:#ffecd7}
+.stock-editor button:disabled{cursor:default}
+.card .edit-count{width:100%;font-size:12px;line-height:1.45;border-radius:0;border-top:1px solid #dce4de;color:var(--sea);padding:5px 2px}
+.card .edit-count:hover{background:#dae9e4}
+.card .edit-count[data-status=ready]{background:#e2eee7}
+#detailStock{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;padding:12px 10px;margin-bottom:12px;border-block:1px solid #dae3de;font-size:13px}
+#detailStock strong{font-size:13px;color:#9a481e}
+#detailStock[data-status=ready] strong{color:var(--sea)}
+.counter{display:inline-flex;align-items:center;background:white;border:1px solid #c8d4d1;border-radius:6px}
+.counter input{width:72px;min-width:0;text-align:center;padding:6px 1px;appearance:textfield;font-weight:bold;border-inline:1px solid #dae3de}
+.counter input::placeholder{font-weight:400;font-size:12px}
+.counter input::-webkit-inner-spin-button,.counter input::-webkit-outer-spin-button{appearance:none}
+.counter button{width:32px;height:33px;font-size:18px;color:var(--sea)}
+#stockTable .balance{color:#9a481e;font-size:14px;font-weight:bold}
+#stockTable .find-source{color:var(--sea);font-weight:600;padding:6px 12px;background:#e4eee9;border:1px solid #cadbd6}
+#stockTable .find-source:hover,#vendors button:hover{background:#c8e3da}
+#transfer.routes textarea{height:74px}
+#transfer.routes .ledger-actions{margin-top:12px}
+#stops{border-top:1px solid var(--line);margin-top:18px}
+#stops h3{font:700 18px var(--book);margin:15px 0 6px}
+#stops p{font-size:13px;color:var(--muted)}
+#vendors .stop{display:flex;align-items:center;gap:10px;justify-content:space-between;border-top:1px solid #d9e0dd;padding:12px 0}
+#vendors small{display:block;margin:2px 0 4px}
+#vendors button{background:#e4eee9;color:var(--sea);flex-shrink:0;font-size:13px}
+#stockTable [data-status=ready] .balance{color:#206a58}
+#stockTable [data-status=unknown] .balance{font-size:13px;font-weight:400;color:var(--muted)}
+#stockCount{margin-right:auto}
+.ledger-bottom{border-top:1px solid var(--line);justify-content:flex-end}
+#noItems{text-align:center;color:var(--muted);padding:40px}
+#transfer{max-width:min(92%,570px);padding:24px;text-align:left;max-height:90dvh}
+#transfer h2{font-size:21px}
+#transfer p{font-size:14px}
+#transfer code{color:#165b62;background:#e6efec;padding:2px 5px}
+#transfer label{display:flex;gap:12px;align-items:center;margin-top:10px}
+#transfer select{border:1px solid #c9d7d3;border-radius:5px;padding:7px 8px;min-width:0;flex:1;background:white}
+#transfer input{accent-color:var(--sea)}
+#transfer textarea{width:100%;display:block;resize:vertical;border:1px solid #b7ccc5;border-radius:6px;color:#193c4b;background:#f3f6f5;font:13px/1.45 Consolas,monospace;padding:9px;margin:15px 0 10px;overflow-wrap:anywhere}
+#transfer .dismiss{position:absolute;right:12px;top:12px;font-size:20px}
+#exchangeSummary{color:var(--sea);font-weight:600;overflow-wrap:anywhere}
+#exchangeSummary.error{color:#ab4822}
+#exchangeItems{max-height:22vh;overflow:auto;margin:10px 0 16px}
+#exchangeItems div{display:flex;justify-content:space-between;gap:14px;padding:6px 4px;border-bottom:1px solid var(--line)}
+#exchangeItems b{white-space:nowrap}
+#transfer .ledger-actions{justify-content:flex-end}
+@media(max-width:1100px){
+ #stockTable th,#stockTable td{padding-inline:8px}
+ #stockTable td:nth-child(2){width:29%}
+ #budget{gap:7px;font-size:12px}
+ #budget b{font-size:13px}
+}
+@media(max-width:865px){
+ #collectLink{margin-left:auto;padding:6px 9px;font-size:13px}
+ #print{margin-left:0}
+ #openSupplies span{margin-left:0}
+ .ledger-tools,.ledger-bottom,.meter{padding:14px;gap:8px}
+ .meter>div:first-child{width:100%}
+ #saveNote{margin:0}
+ .ledger-tools .search{width:100%}
+ .ledger-actions{gap:7px}
+ .ledger-actions button{padding:8px 10px;font-size:13px}
+ #filters button{padding:6px 8px;font-size:13px}
+ .ledger-head{margin:18px 0 14px}
+ #stockTable,#rows{display:block;white-space:normal}
+ #stockTable thead{display:none}
+ #stockTable tr{border-top:1px solid var(--line);display:grid;align-items:center;grid-template-columns:26px minmax(0,1fr) auto;gap:9px 4px;padding:12px}
+ #stockTable td{border:0;padding:0}
+ #stockTable td:nth-child(2){width:auto}
+ #stockTable .item-name{padding:0;gap:7px;font-size:13px}
+ #stockTable .thumb{width:43px}
+ #stockTable td:nth-child(3):before{content:"需 "}
+ #stockTable td:nth-child(4){grid-column:2;justify-self:start}
+ #stockTable td:nth-child(5){grid-column:3}
+ #stockTable td:nth-child(6){grid-column:2/-1;text-align:left;color:var(--muted)}
+ #stockTable td:nth-child(6):before{content:"ADT 对照　"}
+ #stockTable td:nth-child(7){display:none}
+ #stockTable td:last-child{grid-column:1;grid-row:2}
+ #stockTable .find-source{font-size:12px;padding:4px 6px;white-space:nowrap}
+ #stockTable tr{grid-template-columns:42px minmax(0,1fr) auto}
+ #stockTable .stock-editor:before{content:"已收集";font-size:12px;color:var(--sea);margin-bottom:3px}
+ #stockTable .balance{font-size:13px}
+ #stockTable td:nth-child(3){font-size:12px}
+ #detailStock{justify-content:center}
+ #stockTable td:nth-child(6){grid-row:3}
+ #transfer{padding:20px 14px}
+ .counter input{width:64px}
+}
+@media(max-width:540px){#collected{display:none}.bar h1{font-size:16px;letter-spacing:1px}.bar{gap:6px}.place-action,#collectLink,#print{font-size:12px;padding:6px}#print .icon{display:none}.ledger-actions button{padding:8px}}
+@media print{
+ #stockTable :is(th,td):last-child{display:none}
+ #supplies{display:block}#collectLink,#openSupplies,#copyPlacement,.ledger-actions,.ledger-bottom,.ledger-tools,#saveNote,#compareNotice button,.counter button{display:none}
+ #stockTable tr{break-inside:avoid}.ledger{overflow:visible}.counter{border:0}
+ .edit-count[data-status=unknown]{display:none}
+}

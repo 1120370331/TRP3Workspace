@@ -2,6 +2,7 @@
 -- Call begin/draw/finish; untouched nodes are hidden and reused next frame.
 return function(E, G)
     local pcall = G.pcall
+    local defaultButtonInk={1,.96,.84,1}
     -- Stay below WoW's 10,000 frame-level ceiling, including the topmost modal.
     -- 288 still leaves room for 128 depth-sorted models (two levels apiece).
     local LAYER_STRIDE=288
@@ -235,7 +236,7 @@ return function(E, G)
                         node.scene=node.scene or G.CreateFrame("ModelScene",nil,node.object)
                         node.scene:SetAllPoints(node.object);node.scene:EnableMouse(false)
                         node.scene:SetAlpha(0)
-                        node.scene:SetCameraOrientationByAxisVectors(1,0,0,0,-1,0,0,0,1)
+                        node.scene:SetCameraOrientationByYawPitchRoll(0,0,0)
                         optional(node.scene,"SetLightVisible",true)
                         optional(node.scene,"SetLightAmbientColor",.72,.72,.72)
                         optional(node.scene,"SetLightDiffuseColor",.28,.28,.28)
@@ -325,6 +326,24 @@ return function(E, G)
             end
             return cache.layers[n]
         end
+        local function bindEdit(node)
+            local object=node.object
+            local function reset()
+                node.editFocused=false;object:SetText(tostring(node.value or ""));object:SetTextColor(1,1,1,1)
+                if node.hint then if tostring(node.value or "")==""then node.hint:Show()else node.hint:Hide()end end
+            end
+            object:SetScript("OnEditFocusGained",function()
+                node.editFocused=true;if node.hint then node.hint:Hide()end;object:HighlightText();if node.focus then session.safe("surface.edit_focus",node.focus)end
+            end)
+            object:SetScript("OnEditFocusLost",reset)
+            object:SetScript("OnEscapePressed",function()object:ClearFocus();reset()end)
+            object:SetScript("OnEnterPressed",function()
+                if not node.enabled or not node.commit then return end
+                local called,ok,why=session.safe("surface.edit",node.commit,object:GetText())
+                if called and ok~=false then object:ClearFocus();reset()
+                elseif called then object:SetTextColor(1,.4,.3,1);session.perf.note("surface.edit_rejected",{reason=tostring(why)})end
+            end)
+        end
         local function acquire(kind, z, nativeButton)
             local key = kind .. ":" .. z .. (nativeButton and ":native" or "")
             local pool = cache.pools[key] or {}; cache.pools[key] = pool
@@ -336,12 +355,16 @@ return function(E, G)
                 object:EnableMouse(false);object:SetHideCountdownNumbers(true)
                 object:SetDrawSwipe(true);object:SetDrawEdge(true);object:SetDrawBling(false)
                 object:SetSwipeColor(.015,.03,.02,.78)
+            elseif kind=="edit"then
+                object=G.CreateFrame("EditBox",nil,parentLayer);object:SetAutoFocus(false);object:SetMultiLine(false)
+                object:SetFontObject("ChatFontNormal");optional(object,"SetTextInsets",5,5,0,0)
             elseif kind == "button" or kind == "model" or kind=="panel" then
                 object = G.CreateFrame(kind=="button" and "Button" or "Frame", nil, parentLayer,
                     nativeButton and "UIPanelButtonTemplate" or nil)
                 object:EnableMouse(false)
             else object = parentLayer:CreateTexture(nil, "ARTWORK") end
             local node = { object = object, claimed = true, kind = kind, nativeButton=nativeButton==true }
+            if kind=="edit"then node.bg=object:CreateTexture(nil,"BACKGROUND");node.bg:SetAllPoints(object);bindEdit(node)end
             if kind=="panel"then
                 node.bg=object:CreateTexture(nil,"BACKGROUND");node.bg:SetAllPoints(object)
             end
@@ -357,19 +380,29 @@ return function(E, G)
                 object:SetScript("OnClick", function(_, button)
                     if node.enabled and node.fn then session.safe("surface.click", node.fn, button) end
                 end)
-                object:SetScript("OnEnter", function() if node.enabled and not node.nativeButton then object:SetAlpha(.82) end end)
-                object:SetScript("OnLeave", function() object:SetAlpha(1) end)
+                object:SetScript("OnEnter", function()
+                    if node.enabled and not node.nativeButton then object:SetAlpha(.82)end
+                    if node.tooltip and G.GameTooltip then G.GameTooltip:SetOwner(object,"ANCHOR_RIGHT");G.GameTooltip:SetText(node.tooltip);G.GameTooltip:Show()end
+                end)
+                local function leave()
+                    object:SetAlpha(1)
+                    if G.GameTooltip and G.GameTooltip.IsOwned and G.GameTooltip:IsOwned(object)then G.GameTooltip:Hide()end
+                end
+                object:SetScript("OnLeave",leave);object:SetScript("OnHide",leave)
             end
             pool[#pool + 1] = node; return node
         end
         function self.begin()
             generation = generation + 1
+            if width~=session.content.viewport.width or height~=session.content.viewport.height then
+                width,height=session.content.viewport.width,session.content.viewport.height;root:SetSize(width,height)
+            end
             if actorSurface then actorSurface.begin()end
             root:SetScale(math.max(.1, math.min(parent:GetWidth() / width, parent:GetHeight() / height)))
         end
         function self.draw(id, spec)
             local kind, z = spec.kind or "rect", spec.layer or 0
-            if kind ~= "rect" and kind ~= "text" and kind ~= "button" and kind ~= "texture" and kind ~= "model" and kind~="cooldown" and kind~="panel" then G.error("unsupported surface node") end
+            if kind ~= "rect" and kind ~= "text" and kind ~= "button" and kind ~= "texture" and kind ~= "model" and kind~="cooldown" and kind~="panel" and kind~="edit" then G.error("unsupported surface node") end
             if z < 0 or z > 30 or z ~= math.floor(z) then G.error("invalid surface layer") end
             local node = nodes[id]
             if not node then
@@ -434,6 +467,19 @@ return function(E, G)
                     node.color = signature
                 end
             end
+            if kind=="edit"then
+                if node.binding~=spec.binding then object:ClearFocus();node.editFocused=false;node.binding=spec.binding end
+                node.value=spec.value;node.commit=spec.onCommit;node.focus=spec.onFocus;node.enabled=spec.enabled~=false
+                object:EnableMouse(node.enabled);optional(object,"SetEnabled",node.enabled)
+                object:SetMaxLetters(spec.maxLength or 32)
+                if not node.editFocused then object:SetText(tostring(node.value or ""));object:SetTextColor(.93,.96,1,node.enabled and 1 or .4)end
+                if spec.placeholder then
+                    if not node.hint then node.hint=object:CreateFontString(nil,"OVERLAY","GameFontNormalSmall");node.hint:SetAllPoints(object);node.hint:SetTextColor(.6,.69,.74,1)end
+                    node.hint:SetText(spec.placeholder)
+                    if not node.editFocused and tostring(node.value or "")==""then node.hint:Show()else node.hint:Hide()end
+                elseif node.hint then node.hint:Hide()end
+                if node.size~=(spec.size or 13)then object:SetFont(G.STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF",spec.size or 13,"");node.size=spec.size or 13 end
+            end
             if kind == "text" or kind == "button" then
                 local font = node.label or object
                 if node.text ~= spec.text then font:SetText(spec.text or ""); node.text = spec.text end
@@ -442,12 +488,13 @@ return function(E, G)
                 local align = spec.align or "CENTER"
                 if node.align ~= align then font:SetJustifyH(align);node.align=align end
                 if kind == "button" then
-                    node.fn = spec.onClick; node.enabled = spec.enabled ~= false
+                    node.fn = spec.onClick; node.enabled = spec.enabled ~= false;node.tooltip=spec.tooltip
                     object:EnableMouse(node.enabled)
                     if node.nativeButton then optional(object,"SetEnabled",node.enabled)end
                     -- A hit target does not need a transparent render region over models.
                     if node.nativeButton or (not spec.asset and color[4]==0)then node.bg:Hide()else node.bg:Show()end
-                    font:SetTextColor(1,.96,.84,node.enabled and 1 or .45)
+                    local ink=spec.textColor or defaultButtonInk
+                    font:SetTextColor(ink[1],ink[2],ink[3],(ink[4] or 1)*(node.enabled and 1 or .45))
                 end
             end
             object:Show(); return node
@@ -457,6 +504,7 @@ return function(E, G)
             for _, node in pairs(nodes) do
                 if node.generation ~= generation then
                     node.object:Hide();node.fn=nil
+                    if node.kind=="edit"then node.object:ClearFocus();node.editFocused=false;node.commit=nil;node.focus=nil end
                     if node.kind=="model" and node.asset and not node.sharedScene then
                         node.hiddenAt=node.hiddenAt or session.host.now()
                         if node.scene then optional(node.scene,"SetPaused",true,false);node.scene:Hide()end
@@ -487,6 +535,9 @@ return function(E, G)
             local def=(assets.models or {})[asset]
             if not def or preloadSeen[asset] or measuredBounds[modelKey(def)] or #preloadQueue>=32 then return false end
             preloadSeen[asset]=true;preloadQueue[#preloadQueue+1]=asset;return true
+        end
+        function self.blurInputs()
+            for _,node in pairs(nodes)do if node.kind=="edit"then node.object:ClearFocus();node.editFocused=false end end
         end
         function self.update()
             if session.stopping then return end
@@ -522,6 +573,10 @@ return function(E, G)
                 node.object:Hide();node.fn=nil;node.enabled=false;node.claimed=false;node.object:SetAlpha(1)
                 -- Click handlers capture this session and must be rebound on reuse.
                 if node.kind == "button" then node.object:SetScript("OnClick",nil);node.object:SetScript("OnEnter",nil);node.object:SetScript("OnLeave",nil) end
+                if node.kind=="edit"then
+                    node.object:ClearFocus();node.editFocused=false;node.commit=nil;node.focus=nil;node.value=nil;node.binding=nil
+                    for _,event in ipairs({"OnEnterPressed","OnEscapePressed","OnEditFocusGained","OnEditFocusLost"})do node.object:SetScript(event,nil)end
+                end
                 if node.kind == "model" then
                     if node.sharedScene then node.scene=nil;node.sharedScene=nil else clearModel(node)end
                     node.fallbackAsset=nil;node.unavailable=nil
@@ -538,6 +593,7 @@ return function(E, G)
                     node.object:SetScript("OnEnter",function()if node.enabled and not node.nativeButton then node.object:SetAlpha(.82)end end)
                     node.object:SetScript("OnLeave",function()node.object:SetAlpha(1)end)
                 end
+                if node.kind=="edit"then bindEdit(node)end
             end
         end
         self.cache = cache

@@ -1,0 +1,3 @@
+# Keep client assets inside the user's local project.
+*.blend
+*.blend[0-9]

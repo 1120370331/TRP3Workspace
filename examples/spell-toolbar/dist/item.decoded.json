@@ -1,0 +1,206 @@
+{
+  "exportTuple": {
+    "1": 1063,
+    "2": "261120Cast01",
+    "3": {
+      "BA": {
+        "DE": "打开施法工具栏。风暴漩涡可估算地面落点，随移动、转向和镜头缩放更新，也可跟踪已追踪的地图标点。",
+        "IC": "spell_nature_cyclone",
+        "NA": "风暴施法器",
+        "US": true,
+        "VA": 0,
+        "WE": 0
+      },
+      "HA": {},
+      "IN": {
+        "help": {
+          "BA": {
+            "NA": "使用说明"
+          },
+          "BT": true,
+          "HA": {},
+          "LI": {},
+          "MD": {
+            "MO": "NO"
+          },
+          "PA": {
+            "1": {
+              "TX": "右键使用道具打开施法工具栏。\n\n风暴漩涡：移动鼠标，左键落点，右键或 Esc 取消。普通落点会尝试投到角色脚下同高度的平面，移动、转向和镜头缩放后重新定位。可见的地图标点能帮助校准视角，准星吸附后直接跟随标点。缺少定位数据、落点过远或超出估算平面时使用屏幕落点。\n奥术印记：先选中单位。优先跟随姓名板，也可显示在目标框体。\n晨曦光环：从个人姓名板向外扩散。个人姓名板不可用时，从画面中央扩散。\n\n地形、自由视角和光影由道具近似模拟，所有画面仅本机可见。"
+            }
+          },
+          "SC": {},
+          "TY": "DO"
+        }
+      },
+      "LI": {
+        "OU": "onUse"
+      },
+      "MD": {
+        "CB": "斯提芬丶九二-金色平原",
+        "CD": "20/11/26 00:00:00",
+        "LO": "zhCN",
+        "MO": "EX",
+        "SB": "斯提芬丶九二-金色平原",
+        "SD": "20/11/26 13:00:00",
+        "V": 3,
+        "dV": "2.3.7",
+        "tV": 1063
+      },
+      "SC": {
+        "onUse": {
+          "ST": {
+            "1": {
+              "e": {
+                "1": {
+                  "args": {
+                    "1": "/run local a,k=TRP3_API.script,\"runLuaScriptEffect\"local f,w=a[k]local function z()if w==a[k]then a[k]=f end;w=nil end;w=function(c,x,s)if w and x and x.classID==\"261120Cast01\"then z()x._G=not s and _G end return f(c,x,s)end;a[k]=w;C_Timer.After(2,z)"
+                  },
+                  "id": "secure_macro"
+                }
+              },
+              "n": "2",
+              "t": "list"
+            },
+            "2": {
+              "d": 0.1,
+              "n": "3",
+              "t": "delay"
+            },
+            "3": {
+              "e": {
+                "1": {
+                  "args": {
+                    "1": "local G=args._G\nif type(G)~=\"table\"then effect(\"text\",args,\"[风暴施法器] 未获得 GUI 能力：请从 TRP3 背包右键使用道具，并在安全提示里允许本道具的脚本与短宏。\",1)return end\nlocal M={}\nM.ROOT=\"261120Cast01\"\nM.BUILD=\"c920382a831c31d7f53fb12034189f8928538397d217dc1f99bbf1889464553b\"\nM.state=G.TRP3_Item_261120Cast01\nif type(M.state)~=\"table\"then M.state={}G.TRP3_Item_261120Cast01=M.state end\ndo local install=(function()\nreturn function(M,G)\nlocal sin,cos,sqrt,pi=math.sin,math.cos,math.sqrt,math.pi\nlocal max,min=math.max,math.min\nlocal scene={}\nM.scene=scene\nfunction scene.isSecret(value)\nreturn G.issecretvalue and G.issecretvalue(value)\nend\nfunction scene.finite(value)\nreturn not scene.isSecret(value)and type(value)==\"number\"and value==value and math.abs(value)<math.huge\nend\nfunction scene.read(reader,...)\nif type(reader)~=\"function\"then return end\nlocal ok,a,b,c,d=G.pcall(reader,...)\nif ok and not(scene.isSecret(a)or scene.isSecret(b)or scene.isSecret(c)or scene.isSecret(d))then\nreturn a,b,c,d\nend\nend\nlocal read,finite=scene.read,scene.finite\nfunction scene.zoom()\nlocal zoom=read(G.GetCameraZoom)\nif finite(zoom)and zoom>=0 then return zoom end\nend\nfunction scene.environment()\nlocal zoom=scene.zoom()\nlocal hour,minute=read(G.GetGameTime)\nlocal worldLight=read(G.IsOutdoors)~=false and finite(hour)and finite(minute)\nlocal daylight,warm,lightX,lightY=0.62,0,-0.65,-0.4\nif worldLight then\nlocal angle=(hour+minute/60-12)*pi/12\nlocal elevation=cos(angle)\ndaylight=max(0,min(1,(elevation+0.14)/0.65))\nwarm=max(0,1-math.abs(elevation-0.1)*3)*0.18\nlightX,lightY=sin(angle),-0.48\nend\nreturn{\nzoom=zoom or 14,\nambient=0.52+0.18*daylight,\nlightX=lightX,\nlightY=lightY,\nglowR=min(1,0.82+0.18*daylight+warm),\nglowG=0.88+0.1*daylight,\nglowB=1-warm,\n}\nend\nfunction scene.targetDistance()\nlocal squared,checked=read(G.UnitDistanceSquared,\"target\")\nif checked==true and finite(squared)and squared>=0 then return sqrt(squared)end\nend\nfunction scene.waypoint(root)\nlocal map,track,nav=G.C_Map,G.C_SuperTrack,G.C_Navigation\nif not(map and track and nav and read(track.IsSuperTrackingUserWaypoint)==true)then return end\nif read(nav.HasValidScreenPosition)~=true or read(nav.WasClampedToScreen)~=false then return end\nlocal wp=read(map.GetUserWaypoint)\nlocal region=read(nav.GetFrame)\nif not(wp and finite(wp.uiMapID)and region)then return end\nlocal position=wp.position\nif scene.isSecret(position)or not position then return end\nlocal mx,my=read(position.GetXY,position)\nlocal x,y=read(region.GetCenter,region)\nlocal rootScale=root:GetEffectiveScale()\nlocal scale=read(region.GetEffectiveScale,region)or rootScale\nlocal width,height=root:GetWidth(),root:GetHeight()\nlocal left,bottom=root:GetLeft(),root:GetBottom()\nif not(finite(mx)and finite(my)and finite(x)and finite(y)and finite(scale)and scale>0\nand left and bottom and width>0 and height>0 and rootScale>0)then return end\nscale=scale/rootScale\nlocal u,v=(x*scale-left)/width,(y*scale-bottom)/height\nif u<0 or u>1 or v<0 or v>1 then return end\nlocal state=read(nav.GetTargetState)\nlocal states=G.Enum and G.Enum.NavigationState\nif states and state~=nil and(state==states.Invalid or state==states.Disabled)then return end\nlocal distance=read(nav.GetDistance)\nreturn{\nmap=wp.uiMapID,x=mx,y=my,u=u,v=v,position=position,\ndistance=finite(distance)and distance>=0 and distance or nil,\noccluded=states and state==states.Occluded,\n}\nend\nfunction scene.view(environment,v,distance,hud,occluded,cameraDepth,sinPitch)\nlocal zoomScale=hud and 1 or 26/(12+environment.zoom)\nlocal distanceScale=distance and 24/(11+distance)or(1.14-0.45*v)\nlocal scale=cameraDepth and max(0.28,min(1.6,28/(8+cameraDepth)))\nor(hud and 1 or max(0.38,min(1.48,zoomScale*distanceScale)))\nlocal tilt=sinPitch and min(0.85,sinPitch)or(0.55-0.32*v)\nreturn{\nscale=scale,depth=290/sqrt(scale),sinTilt=tilt,cosTilt=sqrt(1-tilt*tilt),\nenvironment=environment,visibility=occluded and 0.21 or 1,\n}\nend\nfunction scene.project(view,x,y,z)\nlocal forward=y*view.cosTilt-z*view.sinTilt\nlocal scale=view.scale*view.depth/max(view.depth*0.32,view.depth+forward)\nreturn x*scale,(y*view.sinTilt+z*view.cosTilt)*scale,scale\nend\nend\nend)();if type(install)~=\"function\"then G.error(\"module context must return a function\")end;install(M,G)end\ndo local install=(function()\nreturn function(M,G)\nlocal cos,sin,pi=math.cos,math.sin,math.pi\nlocal max,min=math.max,math.min\nlocal tau=2*pi\nlocal sparkTexture=\"Interface\\\\Cooldown\\\\star4\"\nlocal project=M.scene.project\nM.spells={\n{name=\"风暴漩涡\",kind=\"选点施法\",icon=\"spell_nature_cyclone\",color={0.42,0.87,1},duration=3.2},\n{name=\"奥术印记\",kind=\"对象施法\",icon=\"spell_arcane_arcanetorrent\",color={0.79,0.65,1},duration=2.4},\n{name=\"晨曦光环\",kind=\"范围施法\",icon=\"spell_holy_holyprotection\",color={1,0.79,0.39},duration=3.8},\n}\nlocal function canvas(parent,color)\nlocal frame=G.CreateFrame(\"Frame\",nil,parent)\nframe:SetSize(1,1)\nframe:Hide()\nreturn{frame=frame,color=color,lines={},sparks={},lineCount=0,sparkCount=0}\nend\nlocal function stroke(c,x1,y1,x2,y2,width,alpha)\nlocal index=c.lineCount+1\nc.lineCount=index\nlocal line=c.lines[index]\nif not line then\nline=c.frame:CreateLine(nil,\"ARTWORK\")\nline:SetColorTexture(unpack(c.color))\nc.lines[index]=line\nend\nline:SetStartPoint(\"CENTER\",c.frame,x1,y1)\nline:SetEndPoint(\"CENTER\",c.frame,x2,y2)\nline:SetThickness(width)\nline:SetAlpha(alpha)\nline:Show()\nend\nlocal function ring(c,rx,ry,angle,segments,coverage,width,alpha)\nlocal step=tau/segments\nfor i=0,segments-1 do\nlocal a=angle+i*step\nlocal b=a+step*coverage\nstroke(c,rx*cos(a),ry*sin(a),rx*cos(b),ry*sin(b),width,alpha)\nend\nend\nlocal function spark(c,x,y,size,alpha)\nlocal index=c.sparkCount+1\nc.sparkCount=index\nlocal texture=c.sparks[index]\nif not texture then\ntexture=c.frame:CreateTexture(nil,\"OVERLAY\")\ntexture:SetTexture(sparkTexture)\ntexture:SetBlendMode(\"ADD\")\ntexture:SetVertexColor(unpack(c.color))\nc.sparks[index]=texture\nend\ntexture:ClearAllPoints()\ntexture:SetPoint(\"CENTER\",c.frame,\"CENTER\",x,y)\ntexture:SetSize(size,size)\ntexture:SetAlpha(alpha)\ntexture:Show()\nend\nlocal function lit(view,nx,ny)\nlocal env=view.environment\nlocal diffuse=max(0,nx*env.lightX+ny*env.lightY)\nlocal facing=0.78-0.22*ny\nreturn min(1,(env.ambient+0.56*diffuse)*facing)\nend\nlocal function groundRing(c,view,radius,angle,segments,coverage,width,alpha)\nlocal step=tau/segments\nfor i=0,segments-1 do\nlocal a=angle+i*step\nlocal b=a+step*coverage\nlocal nx,ny=cos(a),sin(a)\nlocal x1,y1,scale=project(view,radius*nx,radius*ny,0)\nlocal x2,y2=project(view,radius*cos(b),radius*sin(b),0)\nstroke(c,x1,y1,x2,y2,max(0.8,width*scale),alpha*lit(view,nx,ny))\nend\nend\nlocal function worldSpark(c,view,x,y,z,size,alpha)\nlocal sx,sy,scale=project(view,x,y,z)\nspark(c,sx,sy,size*scale,alpha)\nend\nlocal function softTexture(c,blur,blend,sublevel)\nlocal texture=c[blur]\nif not texture then\ntexture=c.frame:CreateTexture(nil,\"BACKGROUND\",nil,sublevel)\ntexture:SetTexture(sparkTexture)\ntexture:SetBlendMode(blend)\nc[blur]=texture\nend\nreturn texture\nend\nlocal function groundLight(c,view,size,intensity)\nlocal env=view.environment\nlocal x,y,scale=project(view,-env.lightX*size*0.22,-env.lightY*size*0.22,0)\nlocal shadow=softTexture(c,\"shadow\",\"BLEND\",-1)\nshadow:ClearAllPoints()\nshadow:SetPoint(\"CENTER\",c.frame,\"CENTER\",x,y)\nshadow:SetSize(size*1.42*scale,size*1.42*scale*view.sinTilt)\nshadow:SetVertexColor(0.025,0.025,0.045)\nshadow:SetAlpha(intensity*0.36)\nlocal glow=softTexture(c,\"glow\",\"ADD\",0)\nglow:SetPoint(\"CENTER\",c.frame,\"CENTER\",0,0)\nglow:SetSize(size*view.scale,size*view.scale*view.sinTilt)\nglow:SetVertexColor(c.color[1]*env.glowR,c.color[2]*env.glowG,c.color[3]*env.glowB)\nglow:SetAlpha(intensity*0.55)\nend\nlocal function storm(c,age,progress,view)\nlocal growth=min(1,age*4)\ngroundLight(c,view,146+30*progress,0.68+0.17*sin(age*10))\ngroundRing(c,view,51+36*progress,age*1.2,28,0.84,2,0.95)\nfor arm=0,2 do\nlocal phase=arm*tau/3+7*age\nlocal x1,y1=project(view,18*cos(phase),18*sin(phase),0)\nfor i=1,16 do\nlocal height=i/16\nlocal radius=18+49*height\nlocal angle=phase-9*height\nlocal nx,ny=cos(angle),sin(angle)\nlocal x2,y2,scale=project(view,radius*nx,radius*ny,height*110*growth)\nstroke(c,x1,y1,x2,y2,max(0.85,(1.2+1.8*height)*scale),lit(view,nx,ny))\nx1,y1=x2,y2\nend\nend\nfor i=1,13 do\nlocal height=(i/13+age*0.89)%1\nlocal angle=i*2.4+age*7\nlocal radius=24+55*height\nlocal nx,ny=cos(angle),sin(angle)\nworldSpark(c,view,radius*nx,radius*ny,height*111*growth,14,(1-height)*lit(view,nx,ny))\nend\nworldSpark(c,view,0,0,14,56,0.56+0.15*sin(age*14))\nend\nlocal function seal(c,age,progress,view)\nlocal radius=(35+14*progress)*view.scale\nring(c,radius,radius,age*1.1,24,0.78,2,0.83)\nring(c,radius*0.58,radius*0.58,pi/2-age,4,1,2,0.74)\nfor i=0,3 do\nlocal angle=i*pi/2+age*1.1\nlocal x,y=cos(angle),sin(angle)\nstroke(c,radius*x,radius*y,(radius+7)*x,(radius+7)*y,2,0.95)\nspark(c,radius*x,radius*y,20*view.scale,0.45+lit(view,x,-y)*0.5)\nend\nspark(c,0,0,(32+42*max(0,1-age*3))*view.scale,0.65)\nend\nlocal function aura(c,age,_,view)\ngroundLight(c,view,205,0.57+0.13*sin(age*5))\nfor i=0,2 do\nlocal phase=age*0.68-i*0.34\nif phase>0 then\nphase=phase%1\nlocal radius=26+139*phase\ngroundRing(c,view,radius,i*pi/24,24,0.92,1.5+2*(1-phase),sin(pi*phase))\nend\nend\nfor i=1,12 do\nlocal phase=(i/12+age*0.6)%1\nlocal angle=i*2.4+age*0.38\nlocal radius=36+phase*108\nlocal nx,ny=cos(angle),sin(angle)\nworldSpark(c,view,radius*nx,radius*ny,25*phase,17,sin(pi*phase)*lit(view,nx,ny))\nend\nworldSpark(c,view,0,0,6,46,0.34+0.16*sin(age*6))\nend\nlocal drawSpell={storm,seal,aura}\nfunction M.newEffects(parent)\nlocal casts={}\nlocal effects={}\nfunction effects.prepare(index)\nlocal c=casts[index]\nif not c then\nc=canvas(parent,M.spells[index].color)\ncasts[index]=c\nend\nreturn c.frame\nend\nlocal function draw(index,c,view)\nlocal duration=M.spells[index].duration\nlocal oldLines,oldSparks=c.lineCount,c.sparkCount\nc.lineCount,c.sparkCount=0,0\nc.frame:SetAlpha(min(1,c.age*9+0.25,(duration-c.age)/0.56)*view.visibility)\ndrawSpell[index](c,c.age,c.age/duration,view)\nfor i=c.lineCount+1,oldLines do c.lines[i]:Hide()end\nfor i=c.sparkCount+1,oldSparks do c.sparks[i]:Hide()end\nend\nlocal function update(index,c,viewFor)\nlocal view=viewFor(index,c.frame)\nif view then\ndraw(index,c,view)\nc.frame:Show()\nelse\nc.frame:Hide()\nend\nend\nfunction effects.start(index,viewFor)\nlocal c=casts[index]\nc.age=0\nupdate(index,c,viewFor)\nend\nfunction effects.stop(index)\nlocal c=casts[index]\nif c then\nc.age=nil\nc.frame:Hide()\nc.frame:ClearAllPoints()\nend\nend\nfunction effects.activeFrame(index)\nlocal c=casts[index]\nreturn c and c.age and c.frame\nend\nfunction effects.step(elapsed,render,viewFor)\nlocal active=false\nfor index,c in pairs(casts)do\nif c.age then\nc.age=c.age+elapsed\nif c.age>=M.spells[index].duration then\neffects.stop(index)\nelse\nactive=true\nif render then update(index,c,viewFor)end\nend\nend\nend\nreturn active\nend\nreturn effects\nend\nfunction M.createReticle(parent)\nlocal c=canvas(parent,M.spells[1].color)\nring(c,55,24,0,24,0.67,1.6,0.85)\nstroke(c,-8,0,8,0,1.5,1)\nstroke(c,0,-6,0,6,1.5,1)\nfor side=-1,1,2 do\nstroke(c,side*46,0,side*61,0,2,1)\nstroke(c,0,side*18,0,side*29,2,1)\nend\nreturn c.frame\nend\nend\nend)();if type(install)~=\"function\"then G.error(\"module effects must return a function\")end;install(M,G)end\ndo local install=(function()\nreturn function(M,G)\nlocal sin,cos,sqrt=math.sin,math.cos,math.sqrt\nlocal asin,atan2,pi=math.asin,math.atan2,math.pi\nlocal abs,max=math.abs,math.max\nlocal scene=M.scene\nlocal ground={}\nM.ground=ground\nlocal pivotHeight=1.65\nlocal defaultPitch=0.36\nlocal halfVerticalFOV=math.tan(pi/8)\nlocal maxPlacementDistance=65\nlocal function wrap(angle)\nreturn(angle+pi)%(2*pi)-pi\nend\nlocal function markerWorld(nav)\nlocal map=G.C_Map\nif not nav or nav.occluded or not map or type(map.GetWorldPosFromMapPos)~=\"function\"then return end\nlocal id,pos=scene.read(map.GetWorldPosFromMapPos,nav.map,nav.position)\nif not scene.finite(id)or not pos then return end\nlocal n,w=scene.read(pos.GetXY,pos)\nif scene.finite(n)and scene.finite(w)then return id,n,w end\nend\nlocal function calibrate(camera,nav,markerN,markerW)\nlocal dn,dw=markerN-camera.n,markerW-camera.w\nlocal horizontalSquared=dn*dn+dw*dw\nif horizontalSquared<8*8 or horizontalSquared>100*100 then return end\nlocal rx=(2*nav.u-1)*camera.halfWidth\nlocal ry=(2*nav.v-1)*camera.halfHeight\nlocal raySquared=1+rx*rx+ry*ry\nlocal dz=-pivotHeight\nlocal zoom=camera.zoom\nlocal disc=zoom*zoom-raySquared*(zoom*zoom-horizontalSquared-dz*dz)\nif disc<0 then return end\nlocal bearing=atan2(dw,dn)\nlocal spread=sqrt(disc)\nlocal bestError,bestYaw,bestPitch=math.huge\nfor sign=-1,1,2 do\nlocal t=(zoom+sign*spread)/raySquared\nif t>1 then\nlocal f,up=t-zoom,t*ry\nlocal r=sqrt(f*f+up*up)\nif r>abs(dz)then\nlocal zAngle=asin(dz/r)\nfor side=1,2 do\nlocal rollFreeAngle=side==1 and zAngle or pi-zAngle\nlocal pitch=wrap(atan2(up,f)-rollFreeAngle)\nif pitch>-1.15 and pitch<1.45 then\nlocal ahead=f*cos(pitch)+up*sin(pitch)\nlocal yaw=wrap(bearing+atan2(t*rx,ahead))\nlocal error=abs(wrap(yaw-camera.yaw))+0.65*abs(pitch-camera.pitch)\nif error<bestError then bestError,bestYaw,bestPitch=error,yaw,pitch end\nend\nend\nend\nend\nend\nreturn bestYaw,bestPitch\nend\nfunction ground.camera(root,previous,navigation)\nlocal n,w,z,map=scene.read(G.UnitPosition,\"player\")\nlocal facing=scene.read(G.GetPlayerFacing)\nlocal zoom=scene.zoom()\nlocal width,height=root:GetWidth(),root:GetHeight()\nif not(scene.finite(n)and scene.finite(w)and scene.finite(z)and scene.finite(map)\nand scene.finite(facing)and zoom and width>0 and height>0)then return end\nlocal matching=previous and previous.map==map and previous or nil\nlocal camera={\nn=n,w=w,z=z,map=map,zoom=zoom,\nhalfWidth=halfVerticalFOV*width/height,halfHeight=halfVerticalFOV,\nyaw=facing+(matching and matching.offset or 0),pitch=matching and matching.pitch or defaultPitch,\n}\nlocal id,markerN,markerW=markerWorld(navigation)\nif id==map then\nlocal yaw,pitch=calibrate(camera,navigation,markerN,markerW)\nif yaw then camera.yaw,camera.pitch=yaw,pitch end\nend\ncamera.offset=wrap(camera.yaw-facing)\ncamera.fn,camera.fw=cos(camera.yaw),sin(camera.yaw)\ncamera.cp,camera.sp=cos(camera.pitch),sin(camera.pitch)\nreturn camera\nend\nfunction ground.pick(camera,u,v)\nif not camera then return end\nlocal rx=(2*u-1)*camera.halfWidth\nlocal ry=(2*v-1)*camera.halfHeight\nlocal down=camera.sp-ry*camera.cp\nlocal height=pivotHeight+camera.zoom*camera.sp\nif down<=0.001 or height<=0.1 then return end\nlocal depth=height/down\nlocal ahead=(depth-camera.zoom)*camera.cp+depth*ry*camera.sp\nlocal right=depth*rx\nif ahead*ahead+right*right>maxPlacementDistance*maxPlacementDistance then return end\nreturn{\nn=camera.n+ahead*camera.fn+right*camera.fw,\nw=camera.w+ahead*camera.fw-right*camera.fn,\nz=camera.z,map=camera.map,\n}\nend\nfunction ground.project(camera,point)\nif not camera or camera.map~=point.map then return end\nlocal dn,dw,dz=point.n-camera.n,point.w-camera.w,point.z-camera.z-pivotHeight\nlocal ahead=dn*camera.fn+dw*camera.fw\nlocal right=dn*camera.fw-dw*camera.fn\nlocal depth=ahead*camera.cp-dz*camera.sp+camera.zoom\nif depth<=0.2 then return end\nlocal u=0.5+right/(2*depth*camera.halfWidth)\nlocal v=0.5+(ahead*camera.sp+dz*camera.cp)/(2*depth*camera.halfHeight)\nif u<0 or u>1 or v<0 or v>1 then return end\nreturn u,v,depth,max(0.12,camera.sp)\nend\nend\nend)();if type(install)~=\"function\"then G.error(\"module ground must return a function\")end;install(M,G)end\ndo local install=(function()\nreturn function(M,G)\nlocal function fill(frame,layer,r,g,b,a)\nlocal texture=frame:CreateTexture(nil,layer)\ntexture:SetAllPoints(frame)\ntexture:SetColorTexture(r,g,b,a)\nreturn texture\nend\nlocal function caption(frame,font,point,x,y,text)\nlocal label=frame:CreateFontString(nil,\"OVERLAY\",font)\nlabel:SetPoint(point,frame,point,x,y)\nlabel:SetText(text)\nreturn label\nend\nfunction M.createToolbar(root,cast)\nlocal panel=G.CreateFrame(\"Frame\",nil,root)\npanel:Hide()\npanel:SetSize(376,124)\npanel:SetPoint(\"BOTTOM\",root,\"BOTTOM\",0,176)\npanel:SetFrameStrata(\"DIALOG\")\npanel:SetClampedToScreen(true)\npanel:SetMovable(true)\npanel:EnableMouse(true)\npanel:RegisterForDrag(\"LeftButton\")\npanel:SetScript(\"OnDragStart\",panel.StartMoving)\npanel:SetScript(\"OnDragStop\",panel.StopMovingOrSizing)\nfill(panel,\"BACKGROUND\",0.28,0.37,0.44,1)\nlocal inside=fill(panel,\"BORDER\",0.057,0.078,0.11,0.98)\ninside:ClearAllPoints()\ninside:SetPoint(\"TOPLEFT\",panel,\"TOPLEFT\",1,-1)\ninside:SetPoint(\"BOTTOMRIGHT\",panel,\"BOTTOMRIGHT\",-1,1)\nlocal title=caption(panel,\"GameFontNormalLarge\",\"TOPLEFT\",14,-11,\"施法工具栏\")\ntitle:SetTextColor(0.87,0.94,0.99)\nlocal close=G.CreateFrame(\"Button\",nil,panel)\nclose:SetSize(25,25)\nclose:SetPoint(\"TOPRIGHT\",panel,\"TOPRIGHT\",-8,-5)\nclose:RegisterForClicks(\"LeftButtonUp\")\nlocal closeLabel=caption(close,\"GameFontNormalLarge\",\"CENTER\",0,0,\"×\")\ncloseLabel:SetTextColor(0.65,0.74,0.81)\nclose:SetScript(\"OnEnter\",function()closeLabel:SetTextColor(1,1,1)end)\nclose:SetScript(\"OnLeave\",function()closeLabel:SetTextColor(0.65,0.74,0.81)end)\nclose:SetScript(\"OnClick\",function()panel:Hide()end)\nlocal status=caption(panel,\"GameFontHighlightSmall\",\"BOTTOMLEFT\",14,12,\"选择要施放的特效\")\nlocal coordinates=caption(panel,\"GameFontHighlightSmall\",\"BOTTOMRIGHT\",-14,12,\"\")\ncoordinates:SetTextColor(unpack(M.spells[1].color))\nlocal buttons={}\nlocal active\nfor index,spell in ipairs(M.spells)do\nlocal button=G.CreateFrame(\"Button\",nil,panel)\nbutton:SetSize(112,48)\nbutton:SetPoint(\"TOPLEFT\",panel,\"TOPLEFT\",14+(index-1)*118,-39)\nbutton:RegisterForClicks(\"LeftButtonUp\")\nlocal background=fill(button,\"BACKGROUND\",0.10,0.14,0.19,1)\nlocal bar=button:CreateTexture(nil,\"OVERLAY\")\nbar:SetHeight(2)\nbar:SetPoint(\"BOTTOMLEFT\",button,\"BOTTOMLEFT\",0,0)\nbar:SetPoint(\"BOTTOMRIGHT\",button,\"BOTTOMRIGHT\",0,0)\nbar:SetColorTexture(unpack(spell.color))\nlocal icon=button:CreateTexture(nil,\"ARTWORK\")\nicon:SetSize(28,28)\nicon:SetPoint(\"LEFT\",button,\"LEFT\",8,0)\nicon:SetTexture(\"Interface\\\\Icons\\\\\"..spell.icon)\nicon:SetTexCoord(0.07,0.93,0.07,0.93)\ncaption(button,\"GameFontHighlight\",\"TOPLEFT\",43,-9,spell.name)\nlocal kind=caption(button,\"GameFontHighlightSmall\",\"BOTTOMLEFT\",43,8,spell.kind)\nkind:SetTextColor(unpack(spell.color))\nlocal function paint()\nlocal selected=active==index\nlocal highlighted=selected or button:IsMouseOver()\nlocal r,g,b=unpack(spell.color)\nbackground:SetColorTexture(0.085+r*(highlighted and 0.17 or 0.035),\n0.115+g*(highlighted and 0.17 or 0.035),0.16+b*(highlighted and 0.17 or 0.035),1)\nbar:SetAlpha(selected and 1 or(highlighted and 0.74 or 0.4))\nend\nbutton:SetScript(\"OnEnter\",paint)\nbutton:SetScript(\"OnLeave\",paint)\nbutton:SetScript(\"OnClick\",function()cast(index)end)\nbuttons[index]=paint\npaint()\nend\nreturn{\nframe=panel,\nsetStatus=function(text,color)\nstatus:SetText(text)\nstatus:SetTextColor(unpack(color or{0.69,0.77,0.84}))\nend,\nsetCoordinates=function(text)coordinates:SetText(text)end,\nselect=function(index)\nactive=index\nfor _,paint in ipairs(buttons)do paint()end\nend,\n}\nend\nend\nend)();if type(install)~=\"function\"then G.error(\"module toolbar must return a function\")end;install(M,G)end\ndo local install=(function()\nreturn function(M,G)\nlocal pickerName=\"TRP3SpellToolbarPointPicker\"\nlocal readyText=\"选择要施放的特效\"\nlocal aimText=\"左键落点 · 右键或 Esc 取消\"\nlocal snapText=\"已吸附导航点 · 左键确认\"\nlocal warning={1,0.67,0.51}\nlocal scene=M.scene\nlocal ground=M.ground\nlocal isSecret=scene.isSecret\nlocal function isVisible(frame)\nif isSecret(frame)or not frame then return false end\nlocal ok,visible=G.pcall(frame.IsVisible,frame)\nreturn ok and not isSecret(visible)and visible==true\nend\nlocal function nameplate(unit)\nlocal api=G.C_NamePlate\nif not api then return end\nlocal ok,plate=G.pcall(api.GetNamePlateForUnit,unit)\nif ok and isVisible(plate)then return plate end\nend\nlocal function targetPortrait()\nlocal target=G.TargetFrame\nif not isVisible(target)then return end\nlocal container=target.TargetFrameContainer\nlocal portrait=(container and container.Portrait)or G.TargetFramePortrait\nreturn isVisible(portrait)and portrait or target\nend\nlocal function cursorPosition(root)\nlocal x,y=G.GetCursorPosition()\nlocal scale,width,height=root:GetEffectiveScale(),root:GetWidth(),root:GetHeight()\nlocal left,bottom=root:GetLeft(),root:GetBottom()\nif not left or not bottom or scale<=0 or width<=0 or height<=0 then return end\nlocal u=(x/scale-left)/width\nlocal v=(y/scale-bottom)/height\nif u>=0 and u<=1 and v>=0 and v<=1 then return u,v end\nend\nlocal function placeAt(frame,root,u,v)\nframe:ClearAllPoints()\nframe:SetPoint(\"CENTER\",root,\"BOTTOMLEFT\",u*root:GetWidth(),v*root:GetHeight())\nend\nlocal function aimPoint(root,u,v,nav)\nif nav then\nlocal dx=(nav.u-u)*root:GetWidth()\nlocal dy=(nav.v-v)*root:GetHeight()\nif dx*dx+dy*dy<=36*36 then\nreturn nav.u,nav.v,nav\nend\nend\nreturn u,v\nend\nlocal function coordinates(u,v,nav)\nif nav then\nlocal mapPosition=string.format(\"地图 %.1f, %.1f\",nav.x*100,nav.y*100)\nreturn nav.distance and(mapPosition..string.format(\" · %.0f 码\",nav.distance))or mapPosition\nend\nreturn string.format(\"X %.1f%%   Y %.1f%%\",u*100,(1-v)*100)\nend\nlocal function createUI()\nlocal root=G.UIParent\nlocal layer=G.CreateFrame(\"Frame\",nil,root)\nlayer:SetAllPoints(root)\nlayer:SetFrameStrata(\"HIGH\")\nlocal effects=M.newEffects(layer)\nlocal picker=G[pickerName]\nif not picker then\npicker=G.CreateFrame(\"Button\",pickerName,root)\npicker:Hide()\npicker:SetAllPoints(root)\npicker:SetFrameStrata(\"HIGH\")\npicker:SetFrameLevel(layer:GetFrameLevel()+5)\npicker:EnableMouse(true)\npicker:RegisterForClicks(\"LeftButtonUp\",\"RightButtonUp\")\ntable.insert(G.UISpecialFrames,pickerName)\nend\nlocal reticle=M.createReticle(picker)\nlocal toolbar\nlocal point,pointLabel\nlocal aimSample,aimElapsed,wasSnapped=nil,0,false\nlocal anchors={}\nlocal renderElapsed,anchorElapsed=0,0\nlocal environment,targetDistance\nlocal function updateAnchor(index,frame)\nlocal plate=nameplate(index==2 and\"target\"or\"player\")\nlocal fallback=index==2 and targetPortrait()or(index==3 and root or nil)\nlocal previous=anchors[index]\nif previous and previous.plate==plate and previous.fallback==fallback then return previous.mode end\nframe:ClearAllPoints()\nlocal mode\nif plate and G.pcall(frame.SetPoint,frame,\"CENTER\",plate,\"CENTER\")then\nmode=\"plate\"\nelseif fallback then\nframe:ClearAllPoints()\nif G.pcall(frame.SetPoint,frame,\"CENTER\",fallback,\"CENTER\")then mode=\"fallback\"end\nend\nanchors[index]={plate=plate,fallback=fallback,mode=mode}\nreturn mode\nend\nlocal function viewFor(index,frame)\nif index==1 then\nif point.waypoint then\nlocal nav=scene.waypoint(root)\nlocal wp=point.waypoint\nif not nav or nav.map~=wp.map or nav.x~=wp.x or nav.y~=wp.y then return end\nplaceAt(frame,root,nav.u,nav.v)\nreturn scene.view(environment,nav.v,nav.distance,false,nav.occluded)\nelseif point.world then\nlocal camera=ground.camera(root,point.camera,scene.waypoint(root))\nif not camera or camera.map~=point.world.map then return end\npoint.camera=camera\nlocal u,v,depth,tilt=ground.project(camera,point.world)\nif not u then return end\nplaceAt(frame,root,u,v)\nreturn scene.view(environment,v,nil,false,false,depth,tilt)\nend\nreturn scene.view(environment,point.v)\nelseif index==2 then\nlocal onPortrait=anchors[2].mode==\"fallback\"\nreturn scene.view(environment,0.46,targetDistance,onPortrait)\nend\nreturn scene.view(environment,0.33)\nend\nlocal function onUpdate(_,elapsed)\nrenderElapsed,anchorElapsed=renderElapsed+elapsed,anchorElapsed+elapsed\nif anchorElapsed>=0.12 then\nanchorElapsed=0\nenvironment=scene.environment()\ntargetDistance=effects.activeFrame(2)and scene.targetDistance()\nfor index=2,3 do\nlocal frame=effects.activeFrame(index)\nif frame and not updateAnchor(index,frame)then effects.stop(index)end\nend\nend\nlocal render=renderElapsed>=1/40\nif render then renderElapsed=0 end\nif not effects.step(elapsed,render,viewFor)then layer:SetScript(\"OnUpdate\",nil)end\nend\nlocal function play(index)\nenvironment=scene.environment()\nif index==2 then targetDistance=scene.targetDistance()end\neffects.start(index,viewFor)\nlayer:SetScript(\"OnUpdate\",onUpdate)\nend\nlocal function cast(index)\nif index==1 then\nif picker:IsShown()then\npicker:Hide()\nelse\ntoolbar.select(1)\ntoolbar.setStatus(aimText,M.spells[1].color)\naimSample,aimElapsed,wasSnapped=nil,0.05,false\npicker:Show()\nend\nreturn\nend\npicker:Hide()\ntoolbar.setCoordinates(\"\")\nif index==2 then\nlocal exists=G.UnitExists(\"target\")\nif isSecret(exists)or not exists then\ntoolbar.setStatus(\"请先选中一个可见的游戏内单位\",warning)\nreturn\nend\nend\nlocal frame=effects.prepare(index)\nanchors[index]=nil\nlocal mode=updateAnchor(index,frame)\nif not mode then\neffects.stop(index)\ntoolbar.setStatus(\"当前画面无法显示此特效\",warning)\nreturn\nend\nplay(index)\nlocal message=M.spells[index].name..\"已施放\"\nif mode==\"fallback\"then\nmessage=message..(index==2 and\" · 显示于目标框体\"or\" · 显示于画面中央\")\nend\ntoolbar.setStatus(message,M.spells[index].color)\nend\ntoolbar=M.createToolbar(root,cast)\npicker:SetScript(\"OnUpdate\",function(_,elapsed)\naimElapsed=aimElapsed+elapsed\nlocal u,v=cursorPosition(root)\nif not u or toolbar.frame:IsMouseOver()then\nreticle:Hide()\nif pointLabel then\ntoolbar.setCoordinates(\"\")\npointLabel=nil\nend\nreturn\nend\nif aimElapsed>=0.05 then\naimSample,aimElapsed=scene.waypoint(root),0\nend\nlocal nav\nu,v,nav=aimPoint(root,u,v,aimSample)\nlocal snapped=nav~=nil\nif snapped~=wasSnapped then\ntoolbar.setStatus(snapped and snapText or aimText,M.spells[1].color)\nwasSnapped=snapped\nend\nplaceAt(reticle,root,u,v)\nreticle:Show()\nlocal label=coordinates(u,v,nav)\nif label~=pointLabel then\npointLabel=label\ntoolbar.setCoordinates(label)\nend\nend)\npicker:SetScript(\"OnHide\",function()\nreticle:Hide()\npointLabel=nil\ntoolbar.select(nil)\ntoolbar.setCoordinates(\"\")\ntoolbar.setStatus(readyText)\nend)\npicker:SetScript(\"OnClick\",function(_,button)\nif button==\"RightButton\"then picker:Hide()return end\nlocal u,v=cursorPosition(root)\nif button~=\"LeftButton\"or not u or toolbar.frame:IsMouseOver()then return end\nlocal navigation=scene.waypoint(root)\nlocal nav\nu,v,nav=aimPoint(root,u,v,navigation)\npicker:Hide()\npoint={u=u,v=v,waypoint=nav}\nif not nav then\npoint.camera=ground.camera(root,nil,navigation)\npoint.world=ground.pick(point.camera,u,v)\nend\nlocal frame=effects.prepare(1)\nplaceAt(frame,root,u,v)\nplay(1)\nlocal location=nav and\"导航点\"or(point.world and\"地面估算\"or\"屏幕落点\")\ntoolbar.setStatus(\"风暴漩涡已施放 · \"..location,M.spells[1].color)\ntoolbar.setCoordinates(coordinates(u,v,nav))\nend)\nlocal function clear()\npicker:Hide()\npoint=nil\nfor index=1,#M.spells do effects.stop(index)end\nanchors={}\nlayer:SetScript(\"OnUpdate\",nil)\ntoolbar.setStatus(readyText)\ntoolbar.setCoordinates(\"\")\nend\ntoolbar.frame:SetScript(\"OnHide\",function(self)\nself:StopMovingOrSizing()\nclear()\nend)\nlayer:SetScript(\"OnSizeChanged\",function()\nlocal frame=effects.activeFrame(1)\nif frame and point and not point.waypoint and not point.world then placeAt(frame,root,point.u,point.v)end\nend)\nlayer:RegisterEvent(\"PLAYER_TARGET_CHANGED\")\nlayer:RegisterEvent(\"PLAYER_LEAVING_WORLD\")\nlayer:SetScript(\"OnEvent\",function(_,event)\nif event==\"PLAYER_TARGET_CHANGED\"then\nif effects.activeFrame(2)then\neffects.stop(2)\nanchors[2]=nil\nend\nelse\ntoolbar.frame:Hide()\nend\nend)\nreturn{\nbuild=M.BUILD,\nopen=function()toolbar.frame:Show()end,\nclose=function()\ntoolbar.frame:Hide()\nlayer:UnregisterAllEvents()\nlayer:SetScript(\"OnSizeChanged\",nil)\nlayer:Hide()\nend,\n}\nend\nfunction M.boot()\nif M.state.ui and M.state.ui.build~=M.BUILD then\nM.state.ui.close()\nM.state.ui=nil\nend\nM.state.ui=M.state.ui or createUI()\nM.state.ui.open()\nend\nend\nend)();if type(install)~=\"function\"then G.error(\"entry must return a function\")end;install(M,G)end\nlocal ok,err=G.pcall(M.boot,args)\nif not ok then effect(\"text\",args,\"[风暴施法器] 启动失败：\"..G.tostring(err),1)end"
+                  },
+                  "id": "script"
+                }
+              },
+              "t": "list"
+            }
+          }
+        },
+        "wf_help": {
+          "ST": {
+            "1": {
+              "e": {
+                "1": {
+                  "args": {
+                    "1": "261120Cast01 help"
+                  },
+                  "id": "document_show"
+                }
+              },
+              "t": "list"
+            }
+          }
+        }
+      },
+      "TY": "IT",
+      "US": {
+        "AC": "打开施法工具栏",
+        "SC": "onUse"
+      },
+      "details": {
+        "SEC_REASON_MACRO": {
+          "1": "261120Cast01"
+        },
+        "SEC_REASON_SCRIPT": {
+          "1": "261120Cast01"
+        }
+      },
+      "securityLevel": 1
+    },
+    "4": "2.3.7"
+  },
+  "summary": {
+    "format": "TRP3 Extended short export",
+    "builder": "tools/build-trp3-item.mjs",
+    "candidateStatus": "requires-in-game-verification",
+    "slug": "spell-toolbar",
+    "rootId": "261120Cast01",
+    "name": "风暴施法器",
+    "publisher": "斯提芬丶九二-金色平原",
+    "createdAt": "20/11/26 00:00:00",
+    "objectVersion": 3,
+    "releaseVersion": "1.2.0",
+    "target": {
+      "extendedBuild": 1063,
+      "extendedDisplayVersion": "2.3.7"
+    },
+    "profile": "release",
+    "sourceHash": "c920382a831c31d7f53fb12034189f8928538397d217dc1f99bbf1889464553b",
+    "objectHash": "35a524fcc133e7556d9d8917f102cdc6a4dc5179b4c1bbf8b61eb21d7b430765",
+    "exportHash": "3b4b0d4cdc0a629e97f43e1178e3de2c1c1f9622ea235d589bc81ad34fe193f3",
+    "toolchain": {
+      "node": "24.13.0",
+      "zlib": "1.3.1-470d3a2",
+      "luaparse": "0.3.1"
+    },
+    "sources": {
+      "entry": {
+        "path": "main.lua",
+        "hash": "906bb6eacf586a4a4398acbe16576341ac83072c7a11ccf96c5909ab15da578a"
+      },
+      "modules": [
+        {
+          "name": "context",
+          "path": "src/context.lua",
+          "hash": "e2b212b48be02a6ae5dfb293b4cd0f7aad929ca3117dc3c940c2bc0a23fb5c50"
+        },
+        {
+          "name": "effects",
+          "path": "src/effects.lua",
+          "hash": "9d76d49bb4095f9ee261a221a7a56d7909e09a3b1de4a18285f0a85f899f2d36"
+        },
+        {
+          "name": "ground",
+          "path": "src/ground.lua",
+          "hash": "241cf51caf645cba63cf0bbf0b8244cd7857cba8d090f00fbb53fe355e7eb4b9"
+        },
+        {
+          "name": "toolbar",
+          "path": "src/toolbar.lua",
+          "hash": "83f65697d97bbe3dce3bb2ea3b01966f9280660ea91c97ef2e61caccf069339d"
+        }
+      ]
+    },
+    "sizes": {
+      "sourceBytes": 27727,
+      "unminifiedSourceBytes": 39203,
+      "exportCharacters": 13476,
+      "macroCharacters": 250,
+      "macroBytes": 250,
+      "macroLimit": 255
+    },
+    "bootstrap": {
+      "workflowOrder": [
+        "secure_macro",
+        "delay",
+        "script"
+      ],
+      "delaySeconds": 0.1,
+      "injectionTimeoutSeconds": 2
+    },
+    "security": {
+      "level": 1,
+      "details": {
+        "SEC_REASON_MACRO": [
+          "261120Cast01"
+        ],
+        "SEC_REASON_SCRIPT": [
+          "261120Cast01"
+        ]
+      }
+    },
+    "checks": {
+      "structuralValidation": true,
+      "lua51Syntax": true,
+      "securityScan": true,
+      "typedRoundTrip": true,
+      "sourceByteEquality": true,
+      "canonicalLuaLineEndings": true,
+      "minifiedASTEquality": true
+    },
+    "inGameVerified": false
+  }
+}

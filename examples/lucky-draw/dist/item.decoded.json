@@ -1,0 +1,158 @@
+{
+  "exportTuple": {
+    "1": 1061,
+    "2": "1227110800Draw1",
+    "3": {
+      "BA": {
+        "DE": "右键抽一条旅途签文。只有你能看见结果，连续两签不会相同。",
+        "IC": "inv_inscription_scroll",
+        "NA": "旅人的签筒",
+        "US": true,
+        "VA": 0,
+        "WE": 0
+      },
+      "HA": {},
+      "IN": {
+        "help": {
+          "BA": {
+            "NA": "使用说明"
+          },
+          "BT": true,
+          "HA": {},
+          "LI": {},
+          "MD": {
+            "MO": "NO"
+          },
+          "PA": {
+            "1": {
+              "TX": "旅人的签筒\n\n右键抽一条旅途签文。只有你能看见结果，连续两签不会相同。"
+            }
+          },
+          "SC": {},
+          "TY": "DO"
+        }
+      },
+      "LI": {
+        "OU": "onUse"
+      },
+      "MD": {
+        "CB": "示例-测试服",
+        "CD": "27/12/26 11:08:00",
+        "LO": "zhCN",
+        "MO": "EX",
+        "SB": "示例-测试服",
+        "SD": "27/12/26 11:08:00",
+        "V": 1,
+        "dV": "2.3.5",
+        "tV": 1061
+      },
+      "SC": {
+        "onUse": {
+          "ST": {
+            "1": {
+              "e": {
+                "1": {
+                  "args": {
+                    "1": "local slips={\n\"今天走小路。石桥下有人在等一封迟到的信。\",\n\"别急着赶最后一班船。码头的琴师还欠你一首曲子。\",\n\"给篝火添一根柴。下一个坐下来的人会带来好消息。\",\n\"进城时抬头看。蓝瓦屋顶上藏着一条近路。\",\n\"把第二块面包留给路上的狗。它知道泉水在哪里。\",\n\"若在岔路听见风铃，向左走，今晚能睡个好觉。\",\n}\nlocal last=tonumber(getVar(args,\"o\",\"lastSlip\"))\nlocal count=(tonumber(getVar(args,\"o\",\"drawCount\"))or 0)+1\nlocal index\nif last and last>=1 and last<=#slips then\nindex=math.random(#slips-1)\nif index>=last then index=index+1 end\nelse\nindex=math.random(#slips)\nend\nsetVar(args,\"o\",\"lastSlip\",index)\nsetVar(args,\"o\",\"drawCount\",count)\neffect(\"text\",args,\"第 \"..count..\" 签 · \"..slips[index],1)"
+                  },
+                  "id": "script"
+                }
+              },
+              "t": "list"
+            }
+          }
+        },
+        "wf_help": {
+          "ST": {
+            "1": {
+              "e": {
+                "1": {
+                  "args": {
+                    "1": "1227110800Draw1 help"
+                  },
+                  "id": "document_show"
+                }
+              },
+              "t": "list"
+            }
+          }
+        }
+      },
+      "TY": "IT",
+      "US": {
+        "AC": "抽签",
+        "SC": "onUse"
+      },
+      "details": {
+        "SEC_REASON_SCRIPT": {
+          "1": "1227110800Draw1"
+        }
+      },
+      "securityLevel": 1
+    },
+    "4": "2.3.5"
+  },
+  "summary": {
+    "format": "TRP3 Extended short export",
+    "builder": "tools/build-trp3-item.mjs",
+    "candidateStatus": "requires-in-game-verification",
+    "slug": "lucky-draw",
+    "rootId": "1227110800Draw1",
+    "name": "旅人的签筒",
+    "publisher": "示例-测试服",
+    "createdAt": "27/12/26 11:08:00",
+    "objectVersion": 1,
+    "releaseVersion": "1.0.0",
+    "target": {
+      "extendedBuild": 1061,
+      "extendedDisplayVersion": "2.3.5"
+    },
+    "profile": "release",
+    "sourceHash": "801c001888c0d86fbf6fa424720b005dc6c0326630151421c8d528a9eeb64028",
+    "objectHash": "2a50a27a0a0d50983561d60ad64720000fad19b4073e22805dc279dc68644735",
+    "exportHash": "ea76adc106b37aa11827b58f5e44d070b848d3f3dfaf1cd8e0cbc2ae11f1b8b0",
+    "toolchain": {
+      "node": "24.13.0",
+      "zlib": "1.3.1-470d3a2",
+      "luaparse": "0.3.1"
+    },
+    "sources": {
+      "entry": {
+        "path": "main.lua",
+        "hash": "4c99227f4f5c8795fa6672f4142ac995bbe3b41c383841c0e2d35176471a8eb7"
+      },
+      "modules": []
+    },
+    "sizes": {
+      "sourceBytes": 817,
+      "unminifiedSourceBytes": 976,
+      "exportCharacters": 1451,
+      "macroCharacters": 0,
+      "macroBytes": 0,
+      "macroLimit": 255
+    },
+    "bootstrap": {
+      "workflowOrder": [
+        "script"
+      ]
+    },
+    "security": {
+      "level": 1,
+      "details": {
+        "SEC_REASON_SCRIPT": [
+          "1227110800Draw1"
+        ]
+      }
+    },
+    "checks": {
+      "structuralValidation": true,
+      "lua51Syntax": true,
+      "securityScan": true,
+      "typedRoundTrip": true,
+      "sourceByteEquality": true,
+      "canonicalLuaLineEndings": true,
+      "minifiedASTEquality": true
+    },
+    "inGameVerified": false
+  }
+}

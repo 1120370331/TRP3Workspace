@@ -3,3 +3,10 @@
 *.md text eol=lf
 *.docx binary
 *.t3e.txt text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.zip binary
+*.dll binary
+**/dist/** linguist-generated=true
+**/candidates/** linguist-generated=true

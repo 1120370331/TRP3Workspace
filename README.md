@@ -1,66 +1,55 @@
-# TRP3 Item Workshop
+# TRP3 道具工坊
 
-面向 Total RP 3（TRP3）物品脚本的源码仓库。仓库保存可复用框架、完整应用实例，以及按物品打包的实现。
+用自然语言描述你想做的道具，让 AI 写 Lua、生成可导入 **Total RP 3: Extended** 的短码，并在你需要时提交到 GitHub。也可以直接[挑一个成品试用](examples/README.md)。
 
-## 目录
+## 让 AI 做第一件道具
 
-```text
-framework/
-  octopus/       Octopus 通用 Lua 框架
-  ovo/           Ovo 文档像素渲染框架
-  item-game/     单道具游戏引擎及 ctx API
-apps/
-  rprecorder/    RP 记录员，完整可部署的应用实例
-items/           独立 TRP3 道具与性能测试项目
-docs/             API、架构与研究文档
-references/      Total RP 3 与 Extended 上游源码子模块
-```
+1. 安装 Node.js 22 或 24。下载仓库 ZIP 并解压，或运行 `git clone https://github.com/1120370331/TRP3Workspace.git`。打算把作品推到自己 GitHub 的话，先 Fork，再克隆自己的仓库。
+2. 在能看到本文件和 `package.json` 的目录启动 Codex 或 Claude Code。其他 AI 编程工具可先让它读 [AGENTS.md](AGENTS.md) 和 [道具技能](.agents/skills/trp3-item/SKILL.md)。
+3. 把下面的角色名和服务器换成自己的，直接发给 AI。
 
-## 当前内容
+> 做一件叫「旅人的签筒」的 TRP3 道具，作者是小星-金色平原。右键从六条旅途签文里抽一条，只显示给我，不能连续抽中同一条。记住这件道具的抽签次数。生成导入串，验证后告诉我怎么试。
 
-- `framework/octopus/Octopus.lua`：提供表操作、菜单构建、数据存储、音效、监听器、资源和脚本调度能力。
-- `framework/ovo/ovo.lua`：从 TRP3 文档读取 RGB 数据并渲染为像素图。
-- [framework/item-game/](framework/item-game/README.md)：Lua 5.1 游戏引擎，含输入、渲染、碰撞、AI、存档、Sound/Music 和性能日志。
-- [items/performance-lab/](items/performance-lab/README.md)：21 阶段性能测试台及可导入的完整 TRP3 道具测试候选。
-- [items/arcane-cube/](items/arcane-cube/README.md)：基于新增 [Scene3D](docs/ITEM-GAME-3D.md) 的 2–7 阶奥术魔方，支持自由视角、内层转动、计时、撤销、回放复原与存档。
-- ItemGame 文档：[游戏开发指南](docs/ITEM-GAME-DEVELOPER-GUIDE.md) · [引擎维护指南](docs/ITEM-GAME-MAINTENANCE.md) · [常见问题 FAQ](docs/ITEM-GAME-FAQ.md) · [架构概览](docs/ITEM-GAME-ENGINE-DESIGN.md)。
-- `tools/build-item-game.mjs` / `tools/analyze-perf-log.mjs`：完整道具构建、结构回读、安全元数据，以及 NDJSON 日志转 Markdown/CSV/JSON 报告。
-- [包管理与发行构建](docs/ITEM-GAME-PACKAGES.md)：各项目按需选包、Lua 发布精简、依赖锁、体积预算及错误源码回查；`npm run build:all` 构建全部项目。
-- `apps/rprecorder/RPRecorder.lua`：记录和回放游戏内聊天信息的完整示例，含菜单、事件监听、持久化和播放逻辑。
-- `docs/API.docx`：现有 Octopus API 文档。
-- `docs/TRP3-EXTENDED-LUA-PACKAGING.md`：Lua 源码构建为 TRP3 Extended 短导入字符串时的身份、版本、编码、发布与验收规格。
-- `references/total-rp-3` 与 `references/total-rp-3-extended`：上游插件源码的固定 Git 子模块，用于追踪宿主实现而不复制其历史。
-- `references/decoded/abyss-aquarium/`：从 TRP3 Extended 短导出反解析的只读参考项目；保留原始导出和可读 JSON。
-- `docs/research/rpbox/`：来自 RPBox 提交 `8485f74be09f038218b54717101c6ab9beb81004` 的研究快照。
+AI 会在 [items/](items/README.md) 创建独立目录。可以对照[签筒源码](examples/lucky-draw/main.lua)，或直接试用[示例导入串](examples/lucky-draw/dist/item.t3e.txt)。要修改自己的作品，可以接着说「给刚做的签筒加一条稀有签，保留旧道具和计数」。想同步时再说「把这件道具的源码和导入串推到我的 Fork 的 main 分支」。
 
-`RPRecorder.lua` 是可直接放入 TRP3 的独立脚本，内部包含一份 Octopus 实现（版本 1.2.0）；它并不从 `framework/octopus/Octopus.lua` 导入。后者目前保留为独立框架版本（1.1.5）。在未专门完成版本统一前，请不要将两者视为可自动替换的依赖关系。
+**导入游戏**　复制 `dist/item.t3e.txt` 里以 `!` 开头的整行，到 TRP3 完整数据库导入，添加到 TRP3 背包后右键使用。上述例子可以连续抽三次，检查计数递增且相邻签文不同。只运行自己审阅并信任的脚本。窗口和游戏模式还会使用短宏访问 WoW API。
 
-## 新道具约定
+## 也可以自己构建
 
-每个新道具放在 `items/<item-slug>/`。目录应包含可粘贴到 TRP3 的 Lua 脚本，并在需要时附加简短的 `README.md`，写明用途、TRP3 工作流/变量依赖和安装方式。框架 API 发生改变时，同步更新 `docs/`。
+在仓库根目录运行以下命令，可得到一个会记录使用次数的道具。编辑 `items/counter/main.lua` 和 `item.json` 后再次构建即可。
 
-## 参考源码与研究
-
-克隆仓库后，用以下命令取得与当前提交一致的上游参考源码：
-
-```bash
-git submodule update --init --recursive
-```
-
-`docs/research/rpbox/README.md` 说明了导入范围及一个重要但安全敏感的研究结论：`/run` 包装 `TRP3_API.script.runLuaScriptEffect` 后向 `args._G` 注入 WoW 全局 API。它会影响后续 Lua 道具的执行边界，只能用于本人完全信任的内容，并应优先采用研究中 `TRP3ItemGuard.lua` 的受控方案。
-
-## 运行与验证
-
-脚本运行在 TRP3 的 Lua 沙盒中，依赖宿主提供的 `args`、`getVar`、`setVar` 和 `effect` 等接口；`ovo` 还依赖 TRP3 的界面对象。因此最终验证应在游戏内对应物品或工作流中完成。本仓库暂未设置开源许可证，公开可见不等于授予再分发许可。
-
-ItemGame 开发与验证：
-
-```powershell
+```sh
 npm ci
-powershell -NoProfile -File tools/setup-tests.ps1
-npm run build
-npm test
-node tools/analyze-perf-log.mjs run.ndjson
+npm run new -- counter "旅途计数器" "小星-金色平原"
+npm run build -- items/counter
+npm run verify -- items/counter
 ```
 
-ItemGame 0.1.1 已在 WoW 12.1.0 / TRP3E 1061 完成首轮自动基准；当前 0.2.0 新增有界纹理粒子并保留共享模型、启动、BGM 和 Esc/关闭修复，客户端待复测，交易/重登/退出等另行验收。模拟宿主不产生 WoW 性能结论。启动固定为“短宏 → 原生延时 0.1 秒 → Lua”：当前宏 253 字节，TRP3 上限 255 字节；注入用完或两秒后恢复，不长期开放执行器。
+| 想做什么 | 新建命令最后一个参数 | 参考 |
+| --- | --- | --- |
+| 文字提示、抽签、骰子、计数 | `script`，可省略 | [普通道具与变量](items/README.md) |
+| 自定义面板、特效、模型 | `ui` | [风暴施法器](examples/spell-toolbar/README.md) |
+| 有输入、场景或存档的小游戏 | `game` | [奥术魔方](examples/arcane-cube/README.md) · [开发指南](docs/ITEM-GAME-DEVELOPER-GUIDE.md) |
+
+游戏首次构建在命令末尾加 `--update-lock`。打包只需要 Node.js，无需安装额外的游戏引擎插件。离线验证检查 Lua 语法、结构和导入串回读，实际显示、操作、存档或交易还需进游戏确认。
+
+## 代码和范例在哪里
+
+| 目录 | 用途 |
+| --- | --- |
+| [items/](items/README.md) | 新建作品的工作区，每件道具一个目录 |
+| [examples/](examples/README.md) | 已有道具、小游戏、测试台和独立脚本，附源码及可用导入串 |
+| [framework/](framework/) | 通用代码，包括 [ItemGame](framework/item-game/README.md)、[Octopus](framework/octopus/Octopus.lua) 和 [Ovo](framework/ovo/ovo.lua) |
+| [tools/](tools/) | [新建](tools/new-item.mjs)、[构建和验证](tools/build.mjs)、编解码及开发辅助工具 |
+| [docs/](docs/ARCHITECTURE.md) · [tests/](tests/) | 架构、API、[打包规格](docs/TRP3-EXTENDED-LUA-PACKAGING.md)、自动化测试 |
+| [addons/](addons/) · [references/](references/) | 独立 WoW 插件和上游参考源码，普通创作无需下载子模块 |
+
+## 维护与测试
+
+- `npm run test:quick` 仅用 Node.js，覆盖新建、更新、导入串和战役。
+- `npm run build -- examples/arcane-cube` 重建一个范例。`npm run build:all` 扫描 `examples/` 和 `items/` 下带清单的项目。`npm run verify -- --all` 只核对现有产物和游戏依赖锁。
+- 维护引擎时，从 Git 克隆的工作区运行 `git submodule update --init --recursive`，然后在 Windows 执行 `powershell -NoProfile -File tools/setup-tests.ps1` 和 `npm test`。完整测试使用 Python、Lua 5.1 和模拟 WoW 环境。
+
+## 许可
+
+本项目原创代码和范例采用 [MIT](LICENSE)。上游子模块、[RPBox 研究资料](docs/research/rpbox/README.md)、第三方素材及另有许可的组件沿用各自条款。Blender 扩展的许可见 [blender_manifest.toml](tools/wow-housing/wow_housing/blender_manifest.toml)。

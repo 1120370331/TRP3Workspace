@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "engineVersion": "0.12.1",
+  "catalogHash": "3ca55a972ab0e4056fc829f5e17ceba8eb412bcdfa43eed1cb002718a1904ba2",
+  "generatorHash": "370d4f819870efbf61b97550196e5c94e67a133987c59b5db09ec16a0be609b2",
+  "requested": [
+    "audio",
+    "world"
+  ],
+  "resolved": [
+    "audio",
+    "runtime",
+    "surface",
+    "world"
+  ],
+  "modules": {
+    "core": "c0d15c6b00f3831febaae55a72c50658cf9917e28b3292a9ecfdc8d465fc5dbd",
+    "telemetry": "2a5cf92ada07ae965ef72419f980b6e36534d8901e506a11489affdf1b25505e",
+    "host": "4db7b0b2015f42a45400fbe3135b421ca5ec76f90c0ae0d5d494aaf86aefb8e6",
+    "surface": "04c3915798f81fb134a8268b44f7bb345f42b58c6895bc350a9fb833ab12d809",
+    "view": "70d05e3711d4739ad8742a0383440374b7ec4cec251ff29159cfa930ab12fba9",
+    "input": "80b489699f3f96c8c288a30d51922f1bb521ebaa49bb959e2e474c158c5c51ab",
+    "world": "66ab71910f0ccf105c77543068eb466a016cebc51868615543a10dc6f9d54507",
+    "audio": "a568d5a2b67801a39d33eee10fca95857a30f21f1c95e8861c8d771cd5010554",
+    "runtime": "c38848341bf5f72a8355dd2cf49f50d8d023aae6dabdebc67f95c287345ffcb8"
+  }
+}

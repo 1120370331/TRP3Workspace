@@ -1,0 +1,35 @@
+{
+  "slug": "tentacle-filter-campaign",
+  "rootId": "0905170116Whsp1",
+  "name": "低语之下",
+  "description": "配套剧本：主持人按步骤推进，选中目标玩家后进入“低语降临”，对方屏幕上会开启虚空触手滤镜；进入“低语退去”关闭。目标玩家需先使用一次【虚空触手滤镜】道具完成待命。",
+  "icon": "inv_misc_eye_01",
+  "publisher": "斯提芬丶九二-金色平原",
+  "createdAt": "06/09/26 10:30:00",
+  "savedAt": "06/09/26 10:30:00",
+  "objectVersion": 1,
+  "releaseVersion": "1.0.0",
+  "rating": "1 - 100",
+  "quest": {
+    "name": "低语之下",
+    "description": "一则三幕短剧：某种东西从水底抬起头来，看见了某个人。",
+    "icon": "achievement_quests_completed_07",
+    "steps": [
+      {
+        "text": "第一幕 · 准备\n\n让今晚要“听见低语”的玩家先使用一次【虚空触手滤镜】道具，看到控制台里的“已待命”。\n\n主持人：选中该玩家，然后进入下一步。"
+      },
+      {
+        "text": "第二幕 · 低语降临\n\n你听见水声。不是从港口，是从你耳朵里面。\n\n（目标玩家屏幕上会出现虚空触手；主持人保持对该玩家的选中状态。）",
+        "signal": "v1 on i=2 d=0 n=4 k=0 m=1 g=1"
+      },
+      {
+        "text": "第三幕 · 低语退去\n\n水声退去，触手缩回看不见的地方。没有人承认自己听见了什么。\n\n（滤镜关闭。）",
+        "signal": "v1 off"
+      }
+    ]
+  },
+  "target": {
+    "extendedBuild": 1061,
+    "extendedDisplayVersion": "2.3.5"
+  }
+}

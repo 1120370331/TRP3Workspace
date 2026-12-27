@@ -1,0 +1,43 @@
+{
+  "before": {
+    "version": "0.5.0-test",
+    "profile": "development",
+    "sizes": {
+      "sourceBytes": 256473,
+      "exportCharacters": 100775,
+      "macroCharacters": 252,
+      "macroBytes": 252,
+      "macroLimit": 255,
+      "unminifiedSourceBytes": 256473,
+      "engineSourceBytes": 200533
+    }
+  },
+  "cube": {
+    "version": "0.5.1-test",
+    "profile": "release",
+    "sizes": {
+      "sourceBytes": 177137,
+      "exportCharacters": 77236,
+      "macroCharacters": 252,
+      "macroBytes": 252,
+      "macroLimit": 255,
+      "unminifiedSourceBytes": 230605,
+      "engineSourceBytes": 196545
+    }
+  },
+  "lab": {
+    "version": "0.1.0-test",
+    "profile": "development",
+    "sizes": {
+      "sourceBytes": 235073,
+      "exportCharacters": 89573,
+      "macroCharacters": 253,
+      "macroBytes": 253,
+      "macroLimit": 255,
+      "unminifiedSourceBytes": 235073,
+      "engineSourceBytes": 200533
+    }
+  },
+  "exportReductionPercent": 23.36,
+  "removedUnminifiedSourceBytes": 25868
+}

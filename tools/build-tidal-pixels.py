@@ -10,7 +10,7 @@ import json
 import math
 
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'items/arcane-cube/art/pixels'
+OUT=ROOT/'examples/arcane-cube/art/pixels'
 PALETTE=['081A28','103449','185466','247C86','50BFB7','A8EFDA','B38E45','66512E','E9D69B','327A92','D9FFF0','244654']
 IDS=['wave','shell','trident','whirlpool','crystal','moon']
 NAMES=['潮涌','海贝','潮汐戟','漩涡','海晶','月潮']
@@ -106,7 +106,8 @@ def main():
     text+='return {width=24,height=24,codec="rle4",palette={'+','.join('"'+c+'"' for c in PALETTE)+'},faces={\n'
     for row in rows:text+=' {id="'+row['id']+'",name="'+row['name']+'",data="'+row['data']+'"},\n'
     text+='}}\n'
-    (ROOT/'items/arcane-cube/src/pixel-art.lua').write_text(text,encoding='utf-8',newline='\n')
+    for item in ['arcane-cube','scene3d-lab']:
+        (ROOT/f'examples/{item}/src/pixel-art.lua').write_text(text,encoding='utf-8',newline='\n')
     atlas=Image.new('RGB',(3*256,2*256),'#081A28')
     svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 78 52" shape-rendering="crispEdges">','<rect width="78" height="52" fill="#081A28"/>']
     for i,im in enumerate(images):

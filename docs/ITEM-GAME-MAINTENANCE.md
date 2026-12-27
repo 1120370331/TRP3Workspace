@@ -17,9 +17,11 @@
 | `effects.lua` | 粒子发射、固定步长状态、Texture 对象池、插值渲染和容量降级 | Runtime、View 画布、effects/texture 配置、遥测 |
 | `telemetry.lua` | 阶段采样、直方图、有界日志和汇总 | Runtime、测试台、分析器 |
 | `tools/lib/item-game-bootstrap.mjs` | 短宏、延时、单次注入、启动提示 | 原生执行器、构建器、启动检查 |
+| `tools/new-item.mjs`、`tools/build.mjs` | 项目初始化、按目录构建与验证 | `items/` 新作和 `examples/` 范例 |
+| `tools/lib/trp3-item.mjs` | 源文件读取范围、换行与安全元数据 | 普通道具与游戏构建器共用 |
 | `tools/build-item-game.mjs` | 校验、Lua 打包、SC/LI/IN、身份、版本、安全元数据 | 编解码器、导入产物、构建测试 |
 | `tools/analyze-perf-log.mjs` | 日志解析、对比、Markdown/CSV/JSON 报告 | 遥测字段；不能把 mock 当实机 |
-| `items/<game>/` | 游戏身份、配置、规则和测试负载 | 通过 ctx 接入，不复制修改后的引擎 |
+| `items/<game>/`、`examples/<game>/` | 游戏身份、配置、规则和测试负载 | 通过 ctx 接入，不复制修改后的引擎 |
 
 现在是上述平铺 Lua 文件。设计里的 ItemBinding、Environment、Assets、ItemStore 职责分别落在生成工作流、Host、Runtime 和 View，没有同名独立文件或通用 `ItemBinding.open` API。
 
@@ -35,7 +37,7 @@ US.SC / LI.OU → onUse
      → 装载引擎/注册游戏 → wf_open → Host → Runtime → onStart
 ```
 
-**宏上限是 255 字节，计入 `/run ` 和空格。** 上游 [Effects.lua](../references/total-rp-3-extended/totalRP3_Extended_Tools/Script/Effects/Effects.lua) 的 `MAX_CHARACTERS_IN_MACRO = 255` 由 `strlen` 校验。旧版错误地使用 1023 门槛，生成约 731 字节宏，游戏内直接提示过长。当前性能台 rootId 对应 253 ASCII 字节；换长 rootId 也可能超限。
+**宏上限是 255 字节，计入 `/run ` 和空格。** 上游 [Effects.lua](https://github.com/Total-RP/Total-RP-3-Extended/blob/4fe1fb0e11fe059623e99797a05bf8185f3c8e11/totalRP3_Extended_Tools/Script/Effects/Effects.lua) 的 `MAX_CHARACTERS_IN_MACRO = 255` 由 `strlen` 校验。旧版错误地使用 1023 门槛，生成约 731 字节宏，游戏内直接提示过长。当前性能台 rootId 对应 253 ASCII 字节；换长 rootId 也可能超限。
 
 **宏和限定 Lua 之间必须保留原生 0.1 秒延时。** 宏经过安全执行路径，不能把相邻效果当作宏已先执行完；立即进入 Lua 会读不到注入。延时是工作流第二个节点，不能用 Lua 忙等替代。
 
@@ -58,7 +60,7 @@ US.SC / LI.OU → onUse
 
 原生编辑器保存会递增 MD.V，却不会修改包内编译清单。0.1.4 起 Host.definitionVersion 捕获启动时的 MD.V，definitionChanged 比较该快照与当前定义，并继续检查清单指纹。不要将运行期变化检测直接与 manifest.objectVersion 比较，否则编辑后每次启动都会立即退出。日志 objectVersion 是构建版本，objectRevision 是本机修订；同一时点启动的新场次允许它们不同，运行中的更新仍需停止旧场次。
 
-性能台作者为 **斯提芬丶九二-金色平原**，根 ID 为 `0905170116PLab1`。具体候选版本以 [item.json](../items/performance-lab/item.json) 和 [build-report.json](../items/performance-lab/dist/build-report.json) 为准。
+性能台作者为 **斯提芬丶九二-金色平原**，根 ID 为 `0905170116PLab1`。具体候选版本以 [item.json](../examples/performance-lab/item.json) 和 [build-report.json](../examples/performance-lab/dist/build-report.json) 为准。
 
 `SC/IN` 是共享定义，`args.object` 是一份背包实例，session 是一次运行。主道具变量只写当前实例：`IG_SAVE_V1`、`IG_SAVE_BACKUP_V1`、`IG_PERF_LOG_V1`、`IG_BOOT_STATUS_V1`。`IG_CONTROL_V1` 传低频暂停/停止/销毁请求；`IG_STORAGE_PROBE_V1` 是往返测试键；装备属性写装备自身的 `IG_EQUIP_V1`。
 
@@ -85,7 +87,7 @@ setup 将 Lua 5.1 测试运行时放在仓库 `.local-tools/`，下载并校验�
 ```powershell
 npm run build
 npm test
-node tools/build-item-game.mjs items/performance-lab/item.json --verify-only
+node tools/build-item-game.mjs examples/performance-lab/item.json --verify-only
 ```
 
 `npm test` 执行 Node 构建测试和 Python 驱动的 Lua 5.1 模拟宿主检查。开发中先跑受影响检查，不必每改一行就重建或跑全套。`--verify-only` 重算候选并确认现有导入串没有过期。
@@ -93,7 +95,7 @@ node tools/build-item-game.mjs items/performance-lab/item.json --verify-only
 正式更新时保留上一发行版报告，再构建：
 
 ```powershell
-node tools/build-item-game.mjs items/performance-lab/item.json --previous releases/previous/build-report.json
+node tools/build-item-game.mjs examples/performance-lab/item.json --previous releases/previous/build-report.json
 ```
 
 previous 路径替换为真实留存文件；该选项检查发布身份、对象版本递增和有效内容变化。dist 产出导入串、可读结构、报告、生成 Lua、短宏、启动 Lua。保留它们和原始日志，才能复现候选。
@@ -126,6 +128,6 @@ node tools/analyze-perf-log.mjs run.ndjson
 ## 6. 文档随代码更新
 
 - 改 ctx/内容字段：更新[开发指南](ITEM-GAME-DEVELOPER-GUIDE.md)和[引擎 README](../framework/item-game/README.md)。
-- 改启动、版本、日志、交付：更新本文、[FAQ](ITEM-GAME-FAQ.md)和[测试台 README](../items/performance-lab/README.md)。
+- 改启动、版本、日志、交付：更新本文、[FAQ](ITEM-GAME-FAQ.md)和[测试台 README](../examples/performance-lab/README.md)。
 - 改工作流/内部对象：更新[装配设计](ITEM-GAME-ENGINE-TRP3-PACKAGE.md)，注明实际生成行为。
 - 规划功能落地前保留“拟建/未实现”；API 成功、模型 loaded、mock 通过，均不能写成实机体验已验收。

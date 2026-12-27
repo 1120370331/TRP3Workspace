@@ -45,7 +45,7 @@ end'''),
         paths=[]
         for name,(packages,profile,source) in cases.items():
             path=cls.fixtures/name;path.mkdir()
-            manifest=json.loads((ROOT/'items/performance-lab/item.json').read_text('utf-8'))
+            manifest=json.loads((ROOT/'examples/performance-lab/item.json').read_text('utf-8'))
             # This relative engine path matches the fixture's bounded depth.
             manifest.update(engine='../../../framework/item-game',packages=packages,build={'profile':profile,'logs':{'maxBytes':8192}})
             (path/'item.json').write_text(json.dumps(manifest,ensure_ascii=False),encoding='utf-8')
@@ -66,6 +66,7 @@ end'''),
         self.lua.execute('''
 local e=assert(TRP3_ItemGame);local s=assert(e.current)
 assert(e.newWorld==nil and e.newSound==nil and e.newSurface==nil and e.newEffects==nil)
+assert(e.installHousingBlueprintContext==nil and not s.ctx.hasPackage("housing-blueprints"))
 assert(s.world==nil and s.sound==nil and s.effects==nil and e.effectsViewCache==nil)
 assert(s.callbacks.onSave().steps>0)
 local v=s.callbacks.onSave();assert(v.concat=="12" and v.value==5 and v.text:find("-- literal",1,true))

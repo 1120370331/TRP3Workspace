@@ -4,7 +4,13 @@ return function(E, G)
         local API = G.TRP3_API
         if not API or not API.inventory or not G.CreateFrame then error("WoW/TRP3 host unavailable") end
         local item = args.object
-        if type(item) ~= "table" or item.id ~= manifest.rootId then error("A main-item instance is required") end
+        local function permitted(id)
+            if id==manifest.rootId then return true end
+            for _,child in ipairs(manifest.sceneItems or {})do if id==manifest.rootId.." "..child then return true end end
+            return false
+        end
+        if type(item) ~= "table" or not permitted(item.id) then error("An authorized item instance is required") end
+        local instanceClassID=item.id
         local host = { kind = "wow", G = G, item = item, rootId = manifest.rootId, objectVersion = manifest.objectVersion }
         local initialClass=API.extended.getClass(host.rootId)
         -- Saving in the native editor increments MD.V without rewriting the bundled manifest.
@@ -39,7 +45,7 @@ return function(E, G)
             return find(host.inventoryRoot(), 0)
         end
         function host.owned()
-            if item.id ~= manifest.rootId then return false, "item_missing" end
+            if item.id ~= instanceClassID then return false, "item_missing" end
             local found, parent = host.findItem(function(o) return o == item end)
             if not found then return false, "item_missing" end
             if API.inventory.isInTransaction and API.inventory.isInTransaction(item) then return false, "item_in_trade" end
@@ -48,7 +54,8 @@ return function(E, G)
         function host.read(key) return item.vars and item.vars[key] end
         function host.write(key, value)
             local allowed, reason = host.owned(); if not allowed then return false, reason end
-            if type(value) == "string" and #value > 220000 then return false, "store_size_limit" end
+            local limit=(key=="IG_SAVE_V1" or key=="IG_SAVE_BACKUP_V1") and (host.maxSaveBytes or 220000) or 220000
+            if type(value) == "string" and #value > limit then return false, "store_size_limit" end
             if not API.script or not API.script.setVar then return false, "store_unavailable" end
             local written,why=pcall(API.script.setVar,{ object = item }, "o", "=", key, value)
             if not written then return false,tostring(why)end
@@ -104,18 +111,23 @@ return function(E, G)
         end
         function host.keyDown(key)
             if not G.IsKeyDown then return nil end
-            local ok, value = pcall(G.IsKeyDown, key)
-            if ok then return value end
+            -- Ignore game binding state: our GUI can consume movement bindings.
+            local ok, value = pcall(G.IsKeyDown, key, true)
+            if not ok then ok,value=pcall(G.IsKeyDown,key)end -- older hosts
+            if ok and type(value)=="boolean" then return value end
             return nil
         end
         function host.textFocused()
             if G.GetCurrentKeyBoardFocus then
-                local ok, f = pcall(G.GetCurrentKeyBoardFocus); if ok and f then return true end
+                local ok, f = pcall(G.GetCurrentKeyBoardFocus); if ok then return f~=nil end
             end
             if G.GetCurrentKeyboardFocus then
-                local ok, f = pcall(G.GetCurrentKeyboardFocus); if ok and f then return true end
+                local ok, f = pcall(G.GetCurrentKeyboardFocus); if ok then return f~=nil end
             end
-            if G.ChatFrameUtil and G.ChatFrameUtil.GetActiveWindow then return G.ChatFrameUtil.GetActiveWindow() ~= nil end
+            if G.ChatFrameUtil and G.ChatFrameUtil.GetActiveWindow then
+                local ok,f=pcall(G.ChatFrameUtil.GetActiveWindow)
+                if ok and f and f.HasFocus then local focused,value=pcall(f.HasFocus,f);return focused and value==true end
+            end
             return false
         end
         function host.audioStatus(channel)

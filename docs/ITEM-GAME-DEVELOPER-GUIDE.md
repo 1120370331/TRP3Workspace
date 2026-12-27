@@ -2,13 +2,20 @@
 
 0.4.0 项目可通过 `item.json.packages` 选择引擎能力，并使用 release 构建减小道具体积。包列表、依赖、`ctx.hasPackage` / `ctx.requirePackage` 与发行命令见[包管理与发行构建](ITEM-GAME-PACKAGES.md)。省略选包配置仍包含全部能力。
 
-**做一款游戏：复制项目，改配置，写玩法，构建成一个 TRP3 道具。** 玩家只需已有的 TRP3 和 Extended，不需要安装引擎插件，也不需要激活剧本。
+从游戏模板开始，配置内容、编写玩法，再构建成一个 TRP3 道具。玩家只需已有的 TRP3 和 Extended，不需要安装引擎插件，也不需要激活剧本。
 
 本文按当前实现写。完整接口见[引擎 README](../framework/item-game/README.md)，维护和排错分别见[维护指南](ITEM-GAME-MAINTENANCE.md)、[FAQ](ITEM-GAME-FAQ.md)。[模块设计](ITEM-GAME-ENGINE-MODULES.md)仍包含后续规划，不能直接当作 API 文档。
 
 ## 1. 从哪里开始
 
-目前没有空白模板生成命令。复制 `items/performance-lab/` 的三个源文件作为起点，再替换测试玩法：
+在仓库根目录运行以下命令，将示例作者换成自己的角色名和服务器。模板只加载基础运行时，带一个能保存计数的按钮。
+
+```sh
+npm ci
+npm run new -- training-arena "训练场" "小星-金色平原" game
+npm run build -- items/training-arena --update-lock
+npm run verify -- items/training-arena
+```
 
 ```text
 items/training-arena/
@@ -21,7 +28,7 @@ framework/item-game/*.lua     通用引擎，通常不需要修改
 tools/build-item-game.mjs     完整道具构建器
 ```
 
-新游戏修改 `item.json` 的 `gameId`、`slug`、`name`、`description`、`rootId` 和时间字段，确认 `publisher` 是实际作者的“角色名-服务器名”。保留入口 `game.lua`、配置 `content.json`、当前 API 版本 `1` 和明确的 `target`。
+新建命令会生成 `gameId`、`slug`、`rootId` 和时间字段。按玩法修改 `item.json` 的 `description`、`icon` 和 `actionText`，确认作者和目标版本。保留入口 `game.lua`、配置 `content.json` 和 API 版本 `1`。
 
 - **新游戏使用新 rootId；同一游戏升级保留 rootId。** 不要继续使用性能台的 `0905170116PLab1`，否则导入会更新性能台定义。
 - rootId 只用字母和数字，并保持短小；它进入启动宏，构建器会检查完整宏不超过 255 字节。
@@ -30,7 +37,7 @@ tools/build-item-game.mjs     完整道具构建器
 
 ## 2. 配置改哪里
 
-先保留性能台配置，用下一节的短脚本验证接入，再删掉不用的测试素材。以下都是现有字段：
+空白模板的 `packages` 为 `[]`。需要下节的训练场示例时，将[性能台配置](../examples/performance-lab/content.json)复制为新项目的 `content.json`，按[包管理指南](ITEM-GAME-PACKAGES.md)启用对应能力，或暂时移除 `packages` 以加载全部包。选包后重新生成锁。
 
 | 区域 | 实际字段 / 示例 | 负责什么 |
 | --- | --- | --- |
@@ -45,7 +52,7 @@ tools/build-item-game.mjs     完整道具构建器
 | `music` | nativeFileId、channel；可选 musicianCode、volumeSoundKitID、baseVolume | 内置曲目或 Musician 数据，原生独立音量见[引擎说明](../framework/item-game/README.md) |
 | `items` | innerId、name；材料 stack；装备 attributes | 内部物品定义；声明本身不会发放物品 |
 
-完整例子见[content.json](../items/performance-lab/content.json)。构建器检查主要引用和类型，但不能证明资源在当前客户端有画面或声音。当前没有通用资产搜索器或已全部验收的模型目录。
+完整例子见[content.json](../examples/performance-lab/content.json)。构建器检查主要引用和类型，但不能证明资源在当前客户端有画面或声音。当前没有通用资产搜索器或已全部验收的模型目录。
 
 逻辑坐标以实体脚底中心为 `(x, y)`，向右/向上为正；`width/height` 是逻辑碰撞尺寸，`visual.width/height` 是显示尺寸。换模型不会自动改变判定。`level.load` 会清空现有实体；同一角色不要同时配置在 `spawns` 又在代码中生成。
 
@@ -207,7 +214,7 @@ surface.draw("guard", {
 | 查看材料 | `ctx.inventory.count("token")` | 读取实际 TRP3 库存 |
 | 发放/消耗 | `ctx.inventory.grant("token", 1, operationId)` / `consume(...)` | 记录操作、修改库存、核对数量，返回结果表 |
 | 交换物品 | `ctx.trade.open()` | 暂停、归还输入、打开当前目标的原生交易 UI，玩家拖入并确认 |
-| 性能阶段 | `ctx.perf.begin("my_scene", {}, {warmup=2, duration=10})` | 预热、采样、汇总；按[测试台说明](../items/performance-lab/README.md)复制日志 |
+| 性能阶段 | `ctx.perf.begin("my_scene", {}, {warmup=2, duration=10})` | 预热、采样、汇总；按[测试台说明](../examples/performance-lab/README.md)复制日志 |
 
 库存结果检查 `status`：只有 `complete` 代表要求已完成；`partial / failed / unknown` 不能当作完整发奖。`operationId` 来自稳定结算记录，同一奖励重试仍用原 ID；未知结果先核对，不换随机 ID 再发一次。当前操作记录上限 128 条，长期经济系统需另行设计归档。
 
@@ -239,7 +246,7 @@ node tools/build-item-game.mjs items/training-arena/item.json
 node tools/build-item-game.mjs items/training-arena/item.json --verify-only
 ```
 
-`npm run build` 固定构建性能台；新游戏使用上面的明确路径。
+也可以用 `npm run build -- items/training-arena`。省略目录时默认构建性能台。
 
 | 输入 | 道具中的位置 |
 | --- | --- |

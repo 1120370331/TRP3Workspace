@@ -18,6 +18,9 @@ return function(E, G)
         local owned, reason = host.owned(); if not owned then return nil, reason end
         local definition = E.games[manifest.gameId]
         if not definition then return nil, "game_not_registered" end
+        local requested=(content.limits or {}).maxSaveBytes
+        local maxSaveBytes=E.util.finite(requested) and E.util.clamp(requested,200000,2097152) or 200000
+        host.maxSaveBytes=math.max(220000,maxSaveBytes)
         local s = { host = host, manifest = manifest, content = content, scope = E.newScope(), time = 0, tick = 0,
             accumulator = 0, speed = 1, fixed = 1 / (content.simulationHz or 60), tasks = {}, nextTask = 0, paused = false, stopping = false,
             savePending = nil, revision = 0, operations = {}, callbacks = {}, previousLog = host.read("IG_PERF_LOG_V1") or E.lastLogs[manifest.rootId],
@@ -63,7 +66,7 @@ return function(E, G)
         local gameState = {}
         local function decodeSave(raw)
             if raw == nil or raw == "" or raw == "nil" then return nil end
-            local ok, saved = pcall(E.JSON.decode, raw, 220000)
+            local ok, saved = pcall(E.JSON.decode, raw, host.maxSaveBytes)
             if not ok or type(saved) ~= "table" then return nil,"invalid_save" end
             if saved.gameId~=manifest.gameId then return nil,"save_game_mismatch"end
             if saved.schemaVersion~=1 then return nil,"save_format_version_mismatch"end
@@ -89,7 +92,7 @@ return function(E, G)
             if not ok or type(state) ~= "table" then s.saving = false; return false, "game_save_failed: " .. tostring(state) end
             local success, text = pcall(E.JSON.encode, { schemaVersion = 1, gameSaveVersion = definition.saveVersion,
                 gameId = manifest.gameId, revision = s.revision + 1, game = state, operations = s.operations })
-            if not success or #text > 200000 then s.saving = false; return false, "save_encode_or_size_failed" end
+            if not success or #text > maxSaveBytes then s.saving = false; return false, "save_encode_or_size_failed" end
             if s.lastGoodRaw then
                 local backed, backupError = host.write("IG_SAVE_BACKUP_V1", s.lastGoodRaw)
                 if not backed then s.saving = false; return false, backupError end
@@ -144,7 +147,7 @@ return function(E, G)
         end
         function s.pause(reason)
             if s.stopping or s.paused then return end
-            s.captureBeforePause = s.input and s.input.mode == "capture"
+            s.captureBeforePause = s.input and s.input.wantsCapture()
             s.paused = true; s.accumulator = 0
             s.perf.finish("paused", s.stats())
             if s.input then s.input.release() end
@@ -177,8 +180,8 @@ return function(E, G)
         if E.newWorld then s.world = E.newWorld(s) end
         if E.newSound then s.sound = E.newSound(s); s.music = E.newMusic(s) end
         if E.newEffects then s.effects = E.newEffects(s,view) end
-        local packages = E.packages or {runtime=true,surface=E.newSurface~=nil,["surface-models"]=E.newSurfaceActors~=nil,
-            world=E.newWorld~=nil,audio=E.newSound~=nil,effects=E.newEffects~=nil,scene3d=E.newWoWScene3D~=nil,particles3d=E.newParticles3D~=nil,surfaceEffects3D=E.newSurfaceEffects3D~=nil}
+        local packages = E.packages or {runtime=true,surface=E.newSurface~=nil,["surface-models"]=E.newSurfaceActors~=nil,["housing-blueprints"]=E.installHousingBlueprintContext~=nil,
+            world=E.newWorld~=nil,audio=E.newSound~=nil,effects=E.newEffects~=nil,scene3d=E.newWoWScene3D~=nil,particles3d=E.newParticles3D~=nil,surfaceEffects3D=E.newSurfaceEffects3D~=nil,world3d=E.newWorld3D~=nil}
         local function requirePackage(name)
             if not packages[name] then error("package_not_included: " .. tostring(name) .. "; add it to item.json packages") end
             return true
@@ -192,6 +195,11 @@ return function(E, G)
         ctx.hasPackage=function(name)return packages[name]==true end
         ctx.requirePackage=requirePackage
         s.ctx = ctx
+        ctx.housingBlueprints=unavailable("housing-blueprints")
+        if E.installHousingBlueprintContext then E.installHousingBlueprintContext(ctx,s)end
+        if E.installModelSceneContext then E.installModelSceneContext(ctx,s,view)end
+        if E.installSnapshotContext then E.installSnapshotContext(ctx,s)end
+        if E.installFormsContext then E.installFormsContext(ctx,s,view)end
         ctx.scene3d=unavailable("scene3d")
         if E.newWoWScene3D then ctx.scene3d={math=E.math3d,boxMesh=E.boxMesh,create=function(options)
             if s.stopping then return nil,"session_stopped" end
@@ -223,6 +231,7 @@ return function(E, G)
         end
         ctx.level.checkpoint = function(id) s.perf.note("checkpoint", { id = id }); s.savePending = "checkpoint" end
         ctx.clock.now = function() return s.time end; ctx.clock.wall = host.now
+        ctx.clock.frame = function() return s.frameSerial or 0 end
         ctx.clock.after = function(delay, fn)
             if s.stopping or not E.util.finite(delay) or delay < 0 or #s.tasks >= 256 then return nil, "task_budget_or_delay" end
             s.nextTask = s.nextTask + 1
@@ -276,11 +285,14 @@ return function(E, G)
         ctx.inventory.consume = function(id,n,op) return mutate("consume",id,n,op) end
         ctx.trade.open = function(target) s.pause("trade"); return host.openTrade(target or host.targetPlayer()) end
         ctx.ui.button = view.button; ctx.ui.notify = view.notify; ctx.ui.status = view.status; ctx.ui.prompt = view.prompt
+        ctx.ui.resizeCanvas = view.resizeCanvas
+        ctx.ui.title = view.title
         ctx.ui.surface = function()requirePackage("surface");return view.surface()end
         ctx.ui.showLog = function(previous)
             view.showLog(previous and (s.previousLog or "暂无上次日志") or s.perf.export())
         end
         ctx.ui.toggleBounds = function() view.showBounds = not view.showBounds; return view.showBounds end
+        if E.installWindowContext then E.installWindowContext(ctx,s,view)end
         ctx.perf.begin = function(name, metadata, options) s.resume(); s.perf.begin(name, metadata, options) end
         ctx.perf.finish = function(status) s.perf.finish(status or "manual", s.stats()) end
         ctx.perf.isRunning = function() return s.perf.phase ~= nil end
@@ -373,6 +385,7 @@ return function(E, G)
             local frameStart = host.profileMS(); local now = host.now()
             if now >= s.nextWatch then s.nextWatch = now + .25; changed("poll"); if s.stopping then return end end
             if view.update then s.safe("asset_update",view.update)end
+            if s.modelScene then s.safe("model_scene_update",s.modelScene.update)end
             if not s.paused then s.safe("onFrame", s.callbacks.onFrame, elapsed) end
             if s.stopping then return end
             s.perf.beforeFrame(); stage("inputMs", s.input.poll)

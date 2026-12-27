@@ -1,0 +1,17 @@
+schema_version = "1.0.0"
+id = "wow_housing"
+version = "0.8.0"
+name = "WoW Housing Planner · 家宅设计"
+tagline = "Plan housing and exchange scenes and cameras with TRP3 Studio"
+maintainer = "TRP3 Item Workshop"
+type = "add-on"
+platforms = ["windows-x64"]
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+tags = ["3D View", "Import-Export"]
+
+[permissions]
+files = "Read WoW assets, exchange plans and install the scene bridge"
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "*.pyc"]

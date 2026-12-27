@@ -17,7 +17,7 @@ parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--frames',type=int,default=60)
 args=parser.parse_args()
 assert 10<=args.frames<=600
-baseline=ROOT/'items/arcane-cube/candidates/native-batched-skin/engine.generated.lua'
+baseline=ROOT/'examples/arcane-cube/candidates/native-batched-skin/engine.generated.lua'
 bundle=baseline.read_text('utf-8')
 
 def module(name,old):

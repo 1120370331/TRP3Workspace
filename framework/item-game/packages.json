@@ -1,12 +1,14 @@
 {
   "schemaVersion": 1,
-  "version": "0.5.0",
+  "version": "0.12.1",
   "moduleOrder": [
     "core",
     "math3d",
     "particles3d",
     "pixel-materials",
     "surface-effects3d",
+    "spatial3d",
+    "world3d",
     "scene3d",
     "view3d",
     "telemetry",
@@ -18,9 +20,45 @@
     "world",
     "audio",
     "effects",
+    "scene-document",
+    "model-scene-native",
+    "model-scene-tools",
+    "model-scene",
+    "snapshot-codec",
+    "snapshot-pack",
+    "snapshot-viewer",
+    "snapshot-items",
+    "window",
+    "forms",
+    "housing-blueprints",
     "runtime"
   ],
   "packages": {
+    "housing-blueprints": {
+      "description": "Read-only native housing blueprint manifests and bounded decor preview lookup",
+      "dependencies": ["runtime"],
+      "modules": ["housing-blueprints"]
+    },
+    "window": {
+      "description": "Optional fullscreen and bounded user-resizable item windows",
+      "dependencies": ["runtime"],
+      "modules": ["window"]
+    },
+    "forms": {
+      "description": "Bounded compact inspector forms that keep the scene visible",
+      "dependencies": ["runtime"],
+      "modules": ["forms"]
+    },
+    "model-scene": {
+      "description": "Portable scene documents and bounded native ModelScene composition",
+      "dependencies": ["runtime"],
+      "modules": ["scene-document", "model-scene-native", "model-scene-tools", "model-scene"]
+    },
+    "snapshot-items": {
+      "description": "Read and issue non-stacking, tradable scene snapshots",
+      "dependencies": ["model-scene"],
+      "modules": ["snapshot-codec", "snapshot-pack", "snapshot-viewer", "snapshot-items"]
+    },
     "runtime": {
       "description": "Lifecycle, input, host window, saves, inventory and bounded diagnostics",
       "dependencies": [],
@@ -97,6 +135,11 @@
       "modules": [
         "particles3d"
       ]
+    },
+    "world3d": {
+      "description": "Optional spatial index, chunk streaming, persistent edits and kinematic sliding",
+      "dependencies": ["scene3d"],
+      "modules": ["spatial3d", "world3d"]
     },
     "surface-effects3d": {
       "description": "Vertex-color rim, emissive pulse and distance fog; no custom GPU shaders",

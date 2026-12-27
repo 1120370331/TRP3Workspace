@@ -12,7 +12,7 @@ const catalog=await readPackageCatalog();
 await mkdir('.test-output',{recursive:true});
 async function fixture() {
   const path=await mkdtemp(resolve('.test-output/packages-'));
-  const manifest={...JSON.parse(await readFile('items/performance-lab/item.json','utf8')),
+  const manifest={...JSON.parse(await readFile('examples/performance-lab/item.json','utf8')),
     engine:'engine',packages:[],build:{profile:'release'}};
   const content={viewport:{width:640,height:480},limits:{maxEntities:1},controls:{},prefabs:{},actions:{},levels:{},assets:{},sounds:{},music:{},items:{}};
   await cp('framework/item-game',join(path,'engine'),{recursive:true});

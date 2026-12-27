@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "engineVersion": "0.12.1",
+  "catalogHash": "3ca55a972ab0e4056fc829f5e17ceba8eb412bcdfa43eed1cb002718a1904ba2",
+  "generatorHash": "370d4f819870efbf61b97550196e5c94e67a133987c59b5db09ec16a0be609b2",
+  "requested": [
+    "particles3d",
+    "pixel-materials",
+    "surface",
+    "surface-effects3d",
+    "world3d"
+  ],
+  "resolved": [
+    "particles3d",
+    "pixel-materials",
+    "runtime",
+    "scene3d",
+    "surface",
+    "surface-effects3d",
+    "world3d"
+  ],
+  "modules": {
+    "core": "c0d15c6b00f3831febaae55a72c50658cf9917e28b3292a9ecfdc8d465fc5dbd",
+    "math3d": "f31d1c18b48a0d209e69c7214e8ee8b7b5853e725931d22e31bfbe5390efb095",
+    "particles3d": "de682bf6d0d18f33370984a70f229c9d572a9c66e32105047315adbbce001b11",
+    "pixel-materials": "dd069add7d3b5b208f399b54dcab894f6aabca3cdbe517db7933326e28ca1f50",
+    "surface-effects3d": "385cef63e25a480de39c26831ee9b280df0fbeb5fdba66cc635ce40bf20aac7c",
+    "spatial3d": "c4beeaaf696f7407266b2c2fa8428a2fa27c28aa0e987d08835e6c51ce16d8f0",
+    "world3d": "f14ace34312e880c1b3e6c1b0bd36d2c8c61fcbe0e36d3e92ade53141576a37a",
+    "scene3d": "af64035e07f058e9e32e206fbcb9d40f657c15b1325da555c944ec2e6a16caee",
+    "view3d": "1ffe8fec1251f59a26525f7023ba9d8a18632307e855ea118ac0e16d541e78b8",
+    "telemetry": "2a5cf92ada07ae965ef72419f980b6e36534d8901e506a11489affdf1b25505e",
+    "host": "4db7b0b2015f42a45400fbe3135b421ca5ec76f90c0ae0d5d494aaf86aefb8e6",
+    "surface": "04c3915798f81fb134a8268b44f7bb345f42b58c6895bc350a9fb833ab12d809",
+    "view": "70d05e3711d4739ad8742a0383440374b7ec4cec251ff29159cfa930ab12fba9",
+    "input": "80b489699f3f96c8c288a30d51922f1bb521ebaa49bb959e2e474c158c5c51ab",
+    "runtime": "c38848341bf5f72a8355dd2cf49f50d8d023aae6dabdebc67f95c287345ffcb8"
+  }
+}

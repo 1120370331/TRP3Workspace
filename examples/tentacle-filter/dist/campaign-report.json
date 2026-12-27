@@ -1,0 +1,33 @@
+{
+  "format": "TRP3 Extended short export",
+  "builder": "tools/build-trp3-campaign.mjs",
+  "candidateStatus": "requires-in-game-verification",
+  "slug": "tentacle-filter-campaign",
+  "rootId": "0905170116Whsp1",
+  "name": "低语之下",
+  "publisher": "斯提芬丶九二-金色平原",
+  "createdAt": "06/09/26 10:30:00",
+  "objectVersion": 1,
+  "releaseVersion": "1.0.0",
+  "target": {
+    "extendedBuild": 1061,
+    "extendedDisplayVersion": "2.3.5"
+  },
+  "sourceHash": "388301b36b9b5374f1363da49f09d0970b212a7846682f09ad9e2afb83248123",
+  "objectHash": "475c6760ccf30ccc27f376a835d8715e5848274d55b1184f84785b3eb248812f",
+  "exportHash": "6b9769d53e3e6d3ab02d773595e7f3e630c4c4f7e0d92a34f90b1d6848a30393",
+  "sizes": {
+    "exportCharacters": 1345,
+    "stepCount": 3
+  },
+  "security": {
+    "level": 3,
+    "details": {}
+  },
+  "checks": {
+    "structuralValidation": true,
+    "typedRoundTrip": true,
+    "signalPayloadValidated": true
+  },
+  "inGameVerified": false
+}

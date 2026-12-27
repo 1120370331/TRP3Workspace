@@ -42,6 +42,7 @@ return function(E, G)
             local function dismissPanel()
                 cache.logEdit:ClearFocus(); cache.logFrame:Hide()
                 cache.apply:Hide(); cache.apply:SetScript("OnClick", nil)
+                local dismissed=cache.onPromptDismiss;cache.onPromptDismiss=nil;if dismissed then dismissed()end
             end
             close:SetScript("OnClick", dismissPanel)
             cache.apply = G.CreateFrame("Button", nil, cache.logFrame, "UIPanelButtonTemplate")
@@ -56,6 +57,7 @@ return function(E, G)
         end
         local self = { cache = cache, frame = cache.frame, canvas = cache.canvas, buttons = 0, camera = { x = 0, y = 0, zoom = 1 }, showBounds = false, drawn = 0, modelLoaded = 0, modelFailed = 0 }
         local f = cache.frame
+        f:SetScale(1)
         local width = math.min(980, math.max(600, G.UIParent:GetWidth() - 40))
         local height = math.min(690, math.max(480, G.UIParent:GetHeight() - 40))
         f:SetSize(width, height); f:ClearAllPoints(); f:SetPoint("CENTER")
@@ -228,7 +230,19 @@ return function(E, G)
             b:SetText(text); b:Show(); b:SetScript("OnClick", function() session.safe("ui", fn) end)
             return b
         end
-        function self.notify(text) cache.message:SetText(tostring(text):sub(1, 600)) end
+        function self.notify(text,visible) cache.message:SetText(tostring(text):sub(1, 600));if visible then cache.message:Show()end end
+        function self.title(text)cache.title:SetText(tostring(text):sub(1,200))end
+        function self.resizeCanvas(w,h)
+            if not E.util.finite(w) or not E.util.finite(h) or w<240 or w>1600 or h<180 or h>1040 then return false,"invalid_canvas_size"end
+            config.viewport.width,config.viewport.height=w,h
+            width,height=w+24,h+78
+            local changed=self.canvasWidth~=w or self.canvasHeight~=h
+            self.canvasWidth,self.canvasHeight=w,h;f:SetSize(width,height)
+            f:SetScale(math.min(1,(G.UIParent:GetWidth()-40)/width,(G.UIParent:GetHeight()-40)/height))
+            if changed then f:ClearAllPoints();f:SetPoint("CENTER",G.UIParent,"CENTER",0,0)end
+            cache.title:SetWidth(width-70);cache.logEdit:SetWidth(width-58);cache.logHeader:SetWidth(width-265)
+            return true
+        end
         function self.info(text) cache.info:SetText(text) end
         function self.status(text) cache.status:SetText(text) end
         function self.surface()
@@ -247,17 +261,23 @@ return function(E, G)
         end
         function self.update()if self.gameSurface then self.gameSurface.update()end end
         function self.showLog(text)
+            local wasPaused=session.paused
+            cache.onPromptDismiss=function()if not wasPaused and not session.stopping then session.resume()end end
             session.pause("log_viewer")
             cache.logHeader:SetText("日志：Ctrl+A / Ctrl+C 复制为 .ndjson；当前游戏暂停。")
             cache.apply:Hide(); cache.apply:SetScript("OnClick",nil)
             cache.logEdit:SetText(text or "暂无日志"); cache.logFrame:Show(); cache.logEdit:SetFocus(); cache.logEdit:HighlightText()
         end
         function self.prompt(title, initial, callback)
+            local wasPaused=session.paused
+            cache.onPromptDismiss=function()if not wasPaused and not session.stopping then session.resume()end end
             session.pause("text_prompt"); cache.logHeader:SetText(title)
             cache.logEdit:SetText(initial or ""); cache.logFrame:Show(); cache.logEdit:SetFocus()
             cache.apply:Show(); cache.apply:SetScript("OnClick",function()
                 local text=cache.logEdit:GetText(); cache.logEdit:ClearFocus(); cache.logFrame:Hide()
-                cache.apply:Hide(); cache.apply:SetScript("OnClick",nil); session.safe("prompt",callback,text)
+                cache.apply:Hide(); cache.apply:SetScript("OnClick",nil)
+                local dismissed=cache.onPromptDismiss;cache.onPromptDismiss=nil;if dismissed then dismissed()end
+                session.safe("prompt",callback,text)
             end)
         end
         function self.stats()
@@ -292,6 +312,7 @@ return function(E, G)
             f:SetScript("OnKeyDown", nil); f:SetScript("OnKeyUp", nil)
             cache.close:SetScript("OnClick", nil)
             cache.apply:SetScript("OnClick",nil); cache.apply:Hide()
+            cache.onPromptDismiss=nil
             for _, b in ipairs(cache.buttons) do b:Hide(); b:SetScript("OnClick", nil) end
             cache.logEdit:ClearFocus(); cache.logEdit:SetText(""); cache.logFrame:Hide(); f:Hide()
             if cache.scene then cache.scene:Hide()end

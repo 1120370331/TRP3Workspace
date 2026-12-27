@@ -1,0 +1,25 @@
+{
+  "slug": "spell-toolbar",
+  "rootId": "261120Cast01",
+  "name": "风暴施法器",
+  "description": "打开施法工具栏。风暴漩涡可估算地面落点，随移动、转向和镜头缩放更新，也可跟踪已追踪的地图标点。",
+  "icon": "spell_nature_cyclone",
+  "actionText": "打开施法工具栏",
+  "publisher": "斯提芬丶九二-金色平原",
+  "createdAt": "20/11/26 00:00:00",
+  "savedAt": "20/11/26 13:00:00",
+  "objectVersion": 3,
+  "releaseVersion": "1.2.0",
+  "entry": { "source": "main.lua" },
+  "modules": {
+    "context": "src/context.lua",
+    "effects": "src/effects.lua",
+    "ground": "src/ground.lua",
+    "toolbar": "src/toolbar.lua"
+  },
+  "target": {
+    "extendedBuild": 1063,
+    "extendedDisplayVersion": "2.3.7"
+  },
+  "helpText": "右键使用道具打开施法工具栏。\n\n风暴漩涡：移动鼠标，左键落点，右键或 Esc 取消。普通落点会尝试投到角色脚下同高度的平面，移动、转向和镜头缩放后重新定位。可见的地图标点能帮助校准视角，准星吸附后直接跟随标点。缺少定位数据、落点过远或超出估算平面时使用屏幕落点。\n奥术印记：先选中单位。优先跟随姓名板，也可显示在目标框体。\n晨曦光环：从个人姓名板向外扩散。个人姓名板不可用时，从画面中央扩散。\n\n地形、自由视角和光影由道具近似模拟，所有画面仅本机可见。"
+}

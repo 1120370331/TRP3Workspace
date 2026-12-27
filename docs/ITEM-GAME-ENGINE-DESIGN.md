@@ -1,6 +1,6 @@
 # TRP3 单道具游戏引擎设计
 
-状态：这是架构设计，部分功能仍为规划。0.1.1 已在 WoW 12.1.0 / TRP3E 1061 完成首轮自动基准；0.2.0 有界纹理粒子、共享模型、启动、音频和 Esc/关闭修复待复测。已实现能力见[引擎说明](../framework/item-game/README.md)，操作见[测试项目](../items/performance-lab/README.md)。维护和排错见[维护指南](ITEM-GAME-MAINTENANCE.md)、[FAQ](ITEM-GAME-FAQ.md)。
+状态：这是架构设计，部分功能仍为规划。0.1.1 已在 WoW 12.1.0 / TRP3E 1061 完成首轮自动基准；0.2.0 有界纹理粒子、共享模型、启动、音频和 Esc/关闭修复待复测。已实现能力见[引擎说明](../framework/item-game/README.md)，操作见[测试项目](../examples/performance-lab/README.md)。维护和排错见[维护指南](ITEM-GAME-MAINTENANCE.md)、[FAQ](ITEM-GAME-FAQ.md)。
 
 **开发新游戏先看[游戏开发接入指南](ITEM-GAME-DEVELOPER-GUIDE.md)。** 作者主要写 `item.json`、`content.json` 和返回 `createGame(ctx)` 工厂的 `game.lua`；构建器注册游戏并生成 TRP3 工作流，Runtime 调用游戏回调，游戏通过 `ctx.*` 调用引擎。
 

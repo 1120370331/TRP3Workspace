@@ -1,0 +1,50 @@
+# SYNTHETIC FIXTURE. NOT A CAPTURE OF A PLAYER'S HOUSE.
+# Field spellings follow WPP commit 1a72288ca3fab3363b99965d5e9782b99cd6803b.
+# Expected world positions: (10,20,3), (10,24,5), (8,24,5).
+ServerToClient: SMSG_UPDATE_OBJECT (0x0000) Length: 0 ConnIdx: 0 Time: 10/15/2026 00:00:00.000 Number: 1
+MapID: SyntheticMap (9999)
+NumObjUpdates: 3
+IsEndOfBatch: True
+HasRemovedObjects: False
+[0] UpdateType: CreateObject2
+[0] Object Guid: Full: 0x00000000000000000000000000000001
+[0] [0] EntityFragmentID: FMeshObjectData_C
+[0] [1] EntityFragmentID: FHousingDecor_C
+[0] AttachParentGUID: 0x0
+[0] PositionLocalSpace: X: 10 Y: 20 Z: 3
+[0] RotationLocalSpace: X: 0 Y: 0 Z: 0.7071067811865476 W: 0.7071067811865476
+[0] ScaleLocalSpace: 2
+[0] AttachmentFlags: 0
+[0] RoomGUID: Full: 0x00000000000000000000000000000100
+[0] IsWMO: False
+[0] IsRoom: False
+[0] FileDataID: 198115
+[0] DecorGUID: Full: 0x00000000000000000000000000000011
+[1] UpdateType: CreateObject2
+[1] Object Guid: Full: 0x00000000000000000000000000000002
+[1] [0] EntityFragmentID: FMeshObjectData_C
+[1] [1] EntityFragmentID: FHousingDecor_C
+[1] AttachParentGUID: Full: 0x00000000000000000000000000000011
+[1] PositionLocalSpace: X: 2 Y: 0 Z: 1
+[1] RotationLocalSpace: X: 0 Y: 0 Z: 0 W: 1
+[1] ScaleLocalSpace: 0.5
+[1] AttachmentFlags: 0
+[1] RoomGUID: Full: 0x00000000000000000000000000000100
+[1] IsWMO: False
+[1] IsRoom: False
+[1] FileDataID: 197284
+[1] DecorGUID: Full: 0x00000000000000000000000000000012
+[2] UpdateType: CreateObject2
+[2] Object Guid: Full: 0x00000000000000000000000000000003
+[2] [0] EntityFragmentID: FMeshObjectData_C
+[2] [1] EntityFragmentID: FHousingDecor_C
+[2] AttachParentGUID: Full: 0x00000000000000000000000000000002
+[2] PositionLocalSpace: X: 0 Y: 2 Z: 0
+[2] RotationLocalSpace: X: 0.7071067811865476 Y: 0 Z: 0 W: 0.7071067811865476
+[2] ScaleLocalSpace: 0.75
+[2] AttachmentFlags: 0
+[2] RoomGUID: Full: 0x00000000000000000000000000000100
+[2] IsWMO: False
+[2] IsRoom: False
+[2] FileDataID: 198115
+[2] DecorGUID: Full: 0x00000000000000000000000000000013

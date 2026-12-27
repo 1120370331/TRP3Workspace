@@ -1,0 +1,56 @@
+{
+  "gameId": "blender_studio",
+  "slug": "blender-studio",
+  "name": "Blender · 三维摄影工坊",
+  "description": "在三维场景中摆放模型、编辑装备与镜头，将固定视角导出为可交易的截图道具。",
+  "icon": "inv_misc_spyglass_03",
+  "quality": 3,
+  "rightText": "斯托颂奥术工坊",
+  "showReleaseVersion": true,
+  "actionText": "打开摄影工坊",
+  "rootId": "0926Blend1",
+  "publisher": "斯提芬丶九二-金色平原",
+  "createdAt": "26/09/26 12:00:00",
+  "savedAt": "26/12/26 21:34:00",
+  "objectVersion": 14,
+  "releaseVersion": "0.13.0-test",
+  "engineApiVersion": 1,
+  "engine": "../../framework/item-game",
+  "modules": {
+    "ui": "src/ui.lua",
+    "editor": "src/editor.lua",
+    "viewport": "src/viewport.lua",
+    "inspector": "src/inspector.lua",
+    "blueprints": "src/blueprints.lua",
+    "library": "src/library.lua",
+    "photography": "src/photography.lua",
+    "transfer": "src/transfer.lua"
+  },
+  "saveVersion": 1,
+  "entry": "game.lua",
+  "content": "content.json",
+  "target": {
+    "extendedBuild": 1061,
+    "extendedDisplayVersion": "2.3.5",
+    "note": "原生 ModelScene 功能需当前 WoW 客户端验收。"
+  },
+  "packages": [
+    "surface",
+    "snapshot-items",
+    "forms",
+    "window",
+    "housing-blueprints"
+  ],
+  "build": {
+    "profile": "release",
+    "logs": {
+      "persist": "auto",
+      "maxBytes": 64000
+    },
+    "budgets": {
+      "sourceBytes": 290000,
+      "exportCharacters": 148000
+    }
+  },
+  "helpText": "Blender · 三维摄影工坊 0.13.0\n\n文件 → 粘贴 Blender 场景，可替换整个场景或追加模型与布景。文件 → 复制场景到 Blender，用 Ctrl+A、Ctrl+C 复制，在 Blender 的 N 侧栏「摄影工坊」粘贴到新场景。请使用家宅设计 0.7.0 及以上版本的完整场景码。交换保留主镜头、备用机位、背景、滤镜、装备、定格和输出画幅。导入后可一次撤销。\n\n大场景可从 Blender 写入魔兽，首次启用 TRP3StudioBridge 需重启游戏，以后写入后执行 /reload。文件 → 从插件收件箱导入。反向选择文件 → 导出到插件发件箱，/reload 后从 Blender 选账号 SavedVariables 下的 TRP3StudioBridge.lua。仅用剪贴板无需额外插件。\n\n添加 → 模型库，输入 file 198115 或 display 28449 并按 Enter。点收藏加入我的资产，或收藏场景中选中的模型。拖到视口放置，点击直接添加。我的资产仅保存在当前项目，移除收藏不影响已摆放的物体。支持等比缩放和已有模型的组合，Blender 扩展 0.8.0 可将建筑、WMO 和自建网格转成带贴图的静态三角面。世界属性 → 布景网格可搜索、移动、旋转、缩放和删除。布景和模型按整件估算遮挡，适合远景与室内环境，局部穿插可能失真。\n\n机位 → 精确调镜或原地对准选中对象，可打开三分线辅助构图。保存当前机位最多 32 个，点名称查看构图，点设主机位指定拍摄镜头。背景库支持搜索地名、主题或 FileDataID，点使用才应用。右下世界属性可改底色、曝光、去色，输出属性可设置尺寸。\n\nF12 使用主摄像机预览完整场景。确认后导出独立三维截图道具，可交易。工作视口的隐藏、独立查看、三分线不影响照片。照片不生成 PNG。玩家模型无法完整离线还原捏脸。\n\n左键选中，G/R/S 移动、旋转、缩放，XYZ 约束，Enter 确认，Esc 取消。中键环绕，Shift+中键平移，滚轮缩放，F 聚焦。Shift+F 漫游，WASD 移动，Q/E 升降，右键看向，Esc 退出。H 隐藏，Alt+H 恢复，/ 独立查看。T 工具栏，N 侧栏，Ctrl+Space 最大化。Ctrl+S 保存，Ctrl+Z 撤销，Ctrl+Shift+Z 重做。\n\n添加 → 家宅蓝图仅查询清单、预览模型与缺件，无法从分享码恢复空间布局。旧版 layout.json 继续从文件 → 导入实验布局追加。工坊不会更改原生家宅。场景最多 2048 件、1 MiB，每帧最多启动 4 个模型。帮助 → 诊断日志，左键本次、右键上次。"
+}

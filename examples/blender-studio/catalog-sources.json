@@ -1,0 +1,127 @@
+{
+  "source": "https://github.com/wowdev/wow-listfile/releases/tag/202609242243",
+  "asset": "community-listfile.csv",
+  "note": "FileDataID 与路径已核对；具体客户端模型显示仍需游戏内验证。仅引用客户端资源，不附带模型文件。",
+  "models": [
+    {
+      "id": 198115,
+      "path": "world/generic/human/passive doodads/chairs/generalchairloend01.m2"
+    },
+    {
+      "id": 198114,
+      "path": "world/generic/human/passive doodads/chairs/generalchairhighend01.m2"
+    },
+    {
+      "id": 197274,
+      "path": "world/generic/dwarf/passive doodads/benches/ironforgebench_simple01.m2"
+    },
+    {
+      "id": 198603,
+      "path": "world/generic/human/passive doodads/tables/inntable.m2"
+    },
+    {
+      "id": 198604,
+      "path": "world/generic/human/passive doodads/tables/inntablesmall.m2"
+    },
+    {
+      "id": 197579,
+      "path": "world/generic/dwarf/passive doodads/tables/readingtable01.m2"
+    },
+    {
+      "id": 197284,
+      "path": "world/generic/dwarf/passive doodads/bookshelves/bookshelfdwarvensimple01.m2"
+    },
+    {
+      "id": 197266,
+      "path": "world/generic/dwarf/passive doodads/beds/dwarvenbed01.m2"
+    },
+    {
+      "id": 197238,
+      "path": "world/generic/dwarf/passive doodads/barrels/dwarvenbarrel01.m2"
+    },
+    {
+      "id": 197150,
+      "path": "world/generic/darkirondwarf/passive doodads/crates/darkironcrate01.m2"
+    },
+    {
+      "id": 197099,
+      "path": "world/generic/bloodelf/passive doodads/bl_sq_crate_001.m2"
+    },
+    {
+      "id": 197108,
+      "path": "world/generic/buildings/humantentlarge/humantentlarge.m2"
+    },
+    {
+      "id": 197109,
+      "path": "world/generic/buildings/humantentmedium/humantentmedium.m2"
+    },
+    {
+      "id": 197388,
+      "path": "world/generic/dwarf/passive doodads/excavationtents/excavationtent01.m2"
+    },
+    {
+      "id": 197442,
+      "path": "world/generic/dwarf/passive doodads/lanterns/smalllantern01.m2"
+    },
+    {
+      "id": 197436,
+      "path": "world/generic/dwarf/passive doodads/lanterns/mininglamp01.m2"
+    },
+    {
+      "id": 197083,
+      "path": "world/generic/bloodelf/passive doodads/be_lantern_blue_001.m2"
+    },
+    {
+      "id": 197085,
+      "path": "world/generic/bloodelf/passive doodads/be_lantern_red_001.m2"
+    },
+    {
+      "id": 199132,
+      "path": "world/generic/orc/passive doodads/braziers/orcbrazier_campfire01.m2"
+    },
+    {
+      "id": 189499,
+      "path": "world/azeroth/duskwood/passivedoodads/rocks/duskwoodboulder01.m2"
+    },
+    {
+      "id": 189692,
+      "path": "world/azeroth/elwynn/passivedoodads/bush/elwynnbush01.m2"
+    },
+    {
+      "id": 189924,
+      "path": "world/azeroth/elwynn/passivedoodads/trees/elwynntree01/elwynnpine01.m2"
+    },
+    {
+      "id": 189923,
+      "path": "world/azeroth/elwynn/passivedoodads/trees/elwynnfirtree01.m2"
+    },
+    {
+      "id": 189915,
+      "path": "world/azeroth/elwynn/passivedoodads/tree/elwynnlog01.m2"
+    },
+    {
+      "id": 189939,
+      "path": "world/azeroth/elwynn/passivedoodads/trees/stumps/elwynntreestump01.m2"
+    },
+    {
+      "id": 189469,
+      "path": "world/azeroth/duskwood/passivedoodads/fence/duskwoodfencesegment.m2"
+    },
+    {
+      "id": 189477,
+      "path": "world/azeroth/duskwood/passivedoodads/fence/rockwallend.m2"
+    },
+    {
+      "id": 197117,
+      "path": "world/generic/centaur/passive doodads/centaurruins/centaur_pillar01.m2"
+    },
+    {
+      "id": 197116,
+      "path": "world/generic/centaur/passive doodads/centaurruins/centaur_brokepillar01.m2"
+    },
+    {
+      "id": 197074,
+      "path": "world/generic/bloodelf/passive doodads/be_fence_001.m2"
+    }
+  ]
+}

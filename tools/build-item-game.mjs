@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFile, writeFile, mkdir, rename, realpath, rm } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rename, rm } from 'node:fs/promises';
 import { resolve, dirname, relative, isAbsolute, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -9,6 +9,9 @@ import { encodeExport, decodeExport, serializeAce } from './lib/trp3-codec.mjs';
 import { makeBootstrap } from './lib/item-game-bootstrap.mjs';
 import { resolvePackages, validatePackageContent, buildSettings, checkBudgets } from './lib/item-game-packages.mjs';
 import { compileLua } from './lib/lua-compile.mjs';
+import { makeSnapshotTemplate } from './lib/snapshot-template.mjs';
+import { readLocal, scanSecurity } from './lib/trp3-item.mjs';
+export { readLocal, scanSecurity };
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -23,20 +26,6 @@ function luaValue(value) {
   if (Array.isArray(value)) return '{' + value.map(luaValue).join(',') + '}';
   return '{' + Object.entries(value).map(([k,v]) => '[' + luaString(k) + ']=' + luaValue(v)).join(',') + '}';
 }
-export async function readLocal(base, name) {
-  assert(typeof name === 'string' && !isAbsolute(name), 'Source path must be relative');
-  const canonicalBase = await realpath(base), full = await realpath(resolve(base, name));
-  const rel = relative(canonicalBase, full);
-  assert(rel && !rel.startsWith('..') && !isAbsolute(rel), `Source escapes item directory: ${name}`);
-  const bytes = await readFile(full);
-  assert(!(bytes[0]===0xef&&bytes[1]===0xbb&&bytes[2]===0xbf), `Unexpected UTF-8 BOM: ${name}`);
-  const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  assert(!text.startsWith('\ufeff'), `Unexpected UTF-8 BOM: ${name}`);
-  // TRP3's outer workflow compiler escapes LF but leaves CR inside quoted
-  // script arguments. Canonicalize every input (entry, modules and engine)
-  // before hashing/bundling so Windows checkouts remain importable.
-  return text.replace(/\r\n?/g, '\n');
-}
 export async function readPackageCatalog(engineRoot = join(repo,'framework/item-game')) {
   try { return JSON.parse(await readLocal(engineRoot,'packages.json')); }
   catch (err) {
@@ -47,28 +36,12 @@ export async function readPackageCatalog(engineRoot = join(repo,'framework/item-
 }
 function workflow(code) { return { ST: { '1': { t: 'list', e: [{ id:'script', args:[code] }] } } }; }
 function document(name, text) { return { TY:'DO', MD:{MO:'NO'}, BA:{NA:name}, BT:true, PA:[{TX:text}], SC:{}, LI:{}, HA:[] }; }
-const securityMap = { script:[1,'SEC_REASON_SCRIPT'], secure_macro:[1,'SEC_REASON_MACRO'], document_show:[3], text:[3], run_workflow:[3] };
-export function scanSecurity(rootId, root) {
-  let minimum = 3; const details = {};
-  function visit(id, object) {
-    for (const wf of Object.values(object.SC || {})) for (const step of Object.values(wf.ST || {})) {
-      if (!['list','delay'].includes(step.t)) throw new Error('This builder only emits list/delay steps');
-      for (const effect of step.e || []) {
-        const known = securityMap[effect.id]; assert(known, `Unknown effect: ${effect.id}`);
-        minimum = Math.min(minimum, known[0]);
-        if (known[0] < 3) (details[known[1]] ||= []).push(id);
-      }
-    }
-    // Match the pinned upstream iterateObject's child-ID convention exactly.
-    for (const group of ['IN','QE','ST']) for (const [id, child] of Object.entries(object[group] || {})) visit(id, child);
-  }
-  visit(rootId, root); return { securityLevel:minimum, details };
-}
 export function validateContent(content) {
   for (const key of ['viewport','limits','controls','prefabs','actions','levels','assets','sounds','music','items']) assert(content[key] && typeof content[key] === 'object', `Missing content.${key}`);
   assert([30,60].includes(content.simulationHz || 60), 'simulationHz must be 30 or 60');
   assert(content.viewport.width > 100 && content.viewport.width <= 4000 && content.viewport.height > 100 && content.viewport.height <= 2000, 'Invalid viewport');
   assert(Number.isInteger(content.limits.maxEntities) && content.limits.maxEntities >= 1 && content.limits.maxEntities <= 1500, 'maxEntities must be 1..1500');
+  if(content.limits.maxSaveBytes!==undefined)assert(Number.isInteger(content.limits.maxSaveBytes)&&content.limits.maxSaveBytes>=200000&&content.limits.maxSaveBytes<=2097152,'maxSaveBytes must be 200000..2097152');
   if(content.limits.maxSoundVoices!==undefined)assert(Number.isInteger(content.limits.maxSoundVoices)&&content.limits.maxSoundVoices>=1&&content.limits.maxSoundVoices<=32,'maxSoundVoices must be 1..32');
   if (content.limits.maxSurfaceModels !== undefined) assert(Number.isInteger(content.limits.maxSurfaceModels) && content.limits.maxSurfaceModels >= 1 && content.limits.maxSurfaceModels <= 128, 'maxSurfaceModels must be 1..128');
   for (const [key,max] of [['maxScene3DNodes',1024],['maxScene3DFaces',4096],['maxParticles3D',2048],['maxEmitters3D',64],['maxParticleSpawns3DPerStep',1024]])
@@ -235,6 +208,7 @@ export function validateContent(content) {
     inner.add(item.innerId);
     if (item.stack) assert(Number.isInteger(item.stack) && item.stack > 1 && item.stack <= 9999, 'Invalid item stack');
     assert(!item.stack || !item.attributes, 'Stateful equipment must not stack');
+    if(item.viewer!==undefined)assert(item.viewer==='scene' && !item.stack && !item.attributes,'Scene viewer items must not stack or carry equipment');
   }
   for (const sound of Object.values(content.feedback || {})) assert(content.sounds[sound], `Unknown feedback sound ${sound}`);
 }
@@ -284,10 +258,12 @@ export async function build(manifestPath, options = {}) {
   const catalog = await readPackageCatalog(engineRoot);
   const packagePlan = resolvePackages(catalog,manifest.packages);
   validatePackageContent(content,packagePlan);
+  const sceneItems=Object.values(content.items).filter(item=>item.viewer==='scene').map(item=>item.innerId);
+  assert(!sceneItems.length || packagePlan.resolved.includes('snapshot-items'),'Scene viewer items require snapshot-items package');
   const modules = packagePlan.modules;
   const sourceFiles = {};
   for (const name of modules) sourceFiles[name] = await readLocal(engineRoot, name + '.lua');
-  const generatorFiles = ['tools/build-item-game.mjs','tools/lib/item-game-bootstrap.mjs','tools/lib/item-game-packages.mjs','tools/lib/lua-compile.mjs','tools/lib/trp3-codec.mjs','package-lock.json'];
+  const generatorFiles = ['tools/build-item-game.mjs','tools/lib/item-game-bootstrap.mjs','tools/lib/item-game-packages.mjs','tools/lib/lua-compile.mjs','tools/lib/trp3-codec.mjs','tools/lib/trp3-item.mjs','tools/lib/snapshot-template.mjs','package-lock.json'];
   const generatorHash=digest(JSON.stringify(await Promise.all(generatorFiles.map(async name=>[name,await readLocal(repo,name)]))));
   const catalogHash = digest(JSON.stringify(catalog));
   const sourceHashes = Object.fromEntries(Object.entries(sourceFiles).map(([name,source])=>[name,digest(source)]));
@@ -304,7 +280,9 @@ export async function build(manifestPath, options = {}) {
   const effectiveManifest={...manifest};delete effectiveManifest.objectVersion;delete effectiveManifest.releaseVersion;delete effectiveManifest.savedAt;
   const effectiveHash=digest(JSON.stringify({manifest:effectiveManifest,content,gameSource,gameModules,sourceFiles,generatorHash,catalogHash,settings,packagePlan}));
   const runtimeManifest = { gameId:manifest.gameId, name:manifest.name, rootId:manifest.rootId, objectVersion:manifest.objectVersion,
-    releaseVersion:manifest.releaseVersion, saveVersion:manifest.saveVersion, sourceHash, logPolicy:settings.logs };
+    releaseVersion:manifest.releaseVersion, saveVersion:manifest.saveVersion, sourceHash, logPolicy:settings.logs,
+    ...(sceneItems.length?{sceneItems}:{}) };
+  const snapshotTemplate=sceneItems.length?makeSnapshotTemplate(sourceFiles,manifest,workflow,scanSecurity):null;
   const moduleBundle = Object.entries(gameModules).map(([name,source]) => `-- game module: ${name}\ngameModules[${luaString(name)}]=(function()\n${source}\nend)()`).join('\n');
   const debugBundle = `-- Generated by build-item-game; sourceHash ${sourceHash}\nlocal G=args._G\nif not G then effect("text",args,"GUI host missing; use the item from your bag.",1);return end\nlocal assert,error=G.assert,G.error\nlocal old=G.TRP3_ItemGame\nif old and old.bundleId~=${luaString(sourceHash)} and old.current then old.current.stop("engine_update") end\nlocal E=old\nif not E or E.bundleId~=${luaString(sourceHash)} then\n E={bundleId=${luaString(sourceHash)},packages=${luaValue(Object.fromEntries(packagePlan.resolved.map(name=>[name,true])))}}\n${modules.map(name => '-- module: '+name+'\ndo local install=(function()\n'+sourceFiles[name]+'\nend)();install(E,G) end').join('\n')}\n G.TRP3_ItemGame=E\nend\nlocal gameModules={}\n${moduleBundle}\n-- game entry\nlocal gameFactory=(function()\n${gameSource}\nend)()\nlocal function createGame(ctx) return gameFactory(ctx,gameModules) end\nE.registerGame(${luaString(manifest.gameId)},{apiVersion=1,saveVersion=${manifest.saveVersion},create=createGame})\nargs.custom.ig_status="ready"\nG.TRP3_API.script.runWorkflow(args,"o","wf_open")\n`;
   const compilation = compileLua(debugBundle,{minify:settings.profile==='release'});
@@ -351,23 +329,7 @@ G.print(message)
 `;
   const bootstrap=makeBootstrap(manifest.rootId);
   const {macro}=bootstrap;
-  const helpText = manifest.helpText || `${manifest.name}
-
-测试候选 ${manifest.releaseVersion} / 对象版本 ${manifest.objectVersion}
-
-重新导入对象版本 ${manifest.objectVersion} 后执行一次 /reload，再从 TRP3 背包右键使用。导入代码先登记定义，需要添加到背包；交易收到实例可直接使用。请按宿主提示审阅本道具脚本和宏。
-
-启动顺序：253 字节短宏 → 延时 0.1 秒 → Lua。聊天会显示 [IG 1/3]、[IG 2/3]、[IG 3/3]，失败显示 INJECTION、BOOTSTRAP 或 OPEN；最近提示保存在 IG_BOOT_STATUS_V1。
-
-选择自动基准或单项测试。测完点“复制日志”，Ctrl+A/C 复制文本，在游戏外保存为 .ndjson；道具不能直接创建电脑文件。
-
-键盘默认只读透传；接管后 A/D 移动，Space 跳跃，J 近战，K 发射。Esc 或右上角 X 关闭游戏；日志/输入框有焦点时，第一次 Esc 返回，第二次关闭。暂停使用“暂停/继续”。进副本/进入 WoW 战斗自动关闭。
-
-Sound 与内置 BGM 无需 Musician；BGM 默认跟随魔兽音效通道和音量，关闭魔兽背景音乐仍可播放。不会修改你的全局声音设置；总声音/音效静音仍然生效。自定义 MIDI 可选 Musician，只在本机播放。
-
-短时注入仅匹配本根物品，用完或两秒超时后恢复，不长期开放脚本执行器。当前修复仍需在你的客户端复测。
-
-请勿堆叠主道具；存档和日志在物品变量中。删除道具会删除其数据。`;
+  const helpText = manifest.helpText || [manifest.name, manifest.description, '导入后添加到 TRP3 背包，审阅脚本和短宏后右键使用。'].join('\n\n');
   const baseContent = {...content}; delete baseContent.assets; delete baseContent.levels; delete baseContent.music;
   const root = {
     TY:'IT', MD:{MO:'EX',V:manifest.objectVersion,CB:manifest.publisher,SB:manifest.publisher,CD:manifest.createdAt,SD:options.savedAt||manifest.savedAt,tV:manifest.target.extendedBuild,dV:manifest.target.extendedDisplayVersion,LO:'zhCN'},
@@ -375,7 +337,7 @@ Sound 与内置 BGM 无需 Musician；BGM 默认跟随魔兽音效通道和音�
       ...(manifest.quality!==undefined?{QA:manifest.quality}:{}),
       ...(manifest.showReleaseVersion?{LE:`版本：${manifest.releaseVersion}`} : {}),
       ...(manifest.rightText?{RI:manifest.rightText}:{})},
-    US:{SC:'onUse',AC:manifest.actionText||'打开性能测试台'}, LI:{OU:'onUse',OD:'wf_destroy'}, HA:[],
+    US:{SC:'onUse',AC:manifest.actionText||'打开'}, LI:{OU:'onUse',OD:'wf_destroy'}, HA:[],
     SC:{
       onUse:{ST:{'1':{t:'list',e:[{id:'secure_macro',args:[macro]}],n:'2'},'2':{t:'delay',d:bootstrap.delay,n:'3'},'3':{t:'list',e:[{id:'script',args:[bootstrap.launch]}]}}},
       wf_bootstrap:workflow(bundle), wf_open:workflow(openCode),
@@ -391,11 +353,18 @@ Sound 与内置 BGM 无需 Musician；BGM 默认跟随魔兽音效通道和音�
     const child = {TY:'IT',MD:{MO:'EX'},BA:{NA:item.name,IC:item.icon||'inv_misc_coin_01',WE:0,VA:0},HA:[],LI:{},SC:{},IN:{}};
     if (item.stack) child.BA.ST = item.stack;
     else {
-      child.BA.US=true; child.US={SC:'onUse',AC:'查看测试装备'}; child.LI.OU='onUse';
+      child.BA.US=true; child.US={SC:'onUse',AC:'查看装备'}; child.LI.OU='onUse';
       child.SC.onUse=workflow(`effect("text",args,${luaString(item.name + '：')}..getVar(args,"o","IG_EQUIP_V1"),1)`);
     }
     root.IN[item.innerId] = child;
+    if(item.viewer==='scene') {
+      const launch=makeBootstrap(manifest.rootId,manifest.rootId+' '+item.innerId);
+      child.BA.DE='固定镜头的三维截图。画面、尺寸及装备外观保存在本道具中，可通过 TRP3 交易。';
+      child.US.AC='打开截图';
+      child.SC.onUse={ST:{'1':{t:'list',e:[{id:'secure_macro',args:[launch.macro]}],n:'2'},'2':{t:'delay',d:launch.delay,n:'3'},'3':{t:'list',e:[{id:'script',args:[launch.launch]}]}}};
+    }
   }
+  if(snapshotTemplate)root.IN.ig_snapshot_reader=document('独立截图查看器',JSON.stringify(snapshotTemplate));
   validateObject(root); Object.assign(root, scanSecurity(manifest.rootId,root));
   const validateLua = object => {
     for (const wf of Object.values(object.SC || {})) for (const step of Object.values(wf.ST)) for (const e of step.e || []) {
@@ -408,6 +377,7 @@ Sound 与内置 BGM 无需 Musician；BGM 默认跟随魔兽音效通道和音�
     Object.values(object.IN || {}).forEach(validateLua);
   };
   validateLua(root);
+  if(snapshotTemplate){validateObject(snapshotTemplate.definition);validateLua(snapshotTemplate.definition);}
   const tuple = [manifest.target.extendedBuild,manifest.rootId,root,manifest.target.extendedDisplayVersion];
   const encoded = encodeExport(tuple); assert(encoded.length < 500000, 'Short export exceeds 500,000 characters');
   const sizes={sourceBytes:Buffer.byteLength(bundle),exportCharacters:encoded.length,macroCharacters:macro.length,macroBytes:bootstrap.macroBytes,macroLimit:255,
@@ -426,6 +396,7 @@ Sound 与内置 BGM 无需 Musician；BGM 默认跟随魔兽音效通道和音�
     assert(effectiveHash!==(prev.effectiveHash||prev.sourceHash),'No effective change since previous release');
   }
   const report = { format:'TRP3 Extended short export', candidateStatus:'requires-in-game-verification', rootId:manifest.rootId,
+    ...(snapshotTemplate?{snapshotReader:{rootId:snapshotTemplate.rootId,sourceBytes:snapshotTemplate.sourceBytes,modules:snapshotTemplate.modules,definitionBytes:Buffer.byteLength(JSON.stringify(snapshotTemplate.definition))}}:{}),
     publisher:manifest.publisher,createdAt:manifest.createdAt,objectVersion:manifest.objectVersion,releaseVersion:manifest.releaseVersion,
     target:manifest.target,sourceHash,effectiveHash,generatorHash,objectHash,exportHash:digest(encoded),
     engine: { path: relative(base, engineRoot).replaceAll('\\','/'), apiVersion: manifest.engineApiVersion,version:catalog.version },
@@ -452,6 +423,7 @@ Sound 与内置 BGM 无需 Musician；BGM 默认跟随魔兽音效通道和音�
     'engine.debug.lua':debugBundle,'engine.source-map.json':JSON.stringify({schemaVersion:1,sourceHash,outputHash:digest(bundle),debugHash:digest(debugBundle),
       offsets:'UTF-16 code units; line numbers are 1-based',columns:['outputOffset','debugOffset','debugLine','outputLine'],tokens:compilation.map,sections:sourceSections})+'\n',
     'package-lock.json':JSON.stringify(lock,null,2)+'\n'};
+  if(snapshotTemplate)outputs['snapshot-reader.json']=JSON.stringify(snapshotTemplate,null,2)+'\n';
   // Validate everything before touching any previous successful artifact.
   for (const [name,text] of Object.entries(outputs)) await writeFile(join(out,name+'.tmp'),text,'utf8');
   for (const name of Object.keys(outputs)) await rename(join(out,name+'.tmp'),join(out,name));

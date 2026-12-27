@@ -92,7 +92,7 @@ WoW 战斗、地下城、团队副本、场景战役、战场或竞技场会关�
 
 不一定。首轮实机日志 `Sound_EnableMusic=0`，音效走 SFX，所以音效正常而 Music 失败。修复后的原生 BGM 默认走 **SFX**；曲目可显式设 `channel: "Music"`。引擎不修改全局音频设置，仍遵守总声音开关、所选通道开关和音量。
 
-新候选会记录实际通道、资源和播放结果；检查音频设置后再试听。API 返回成功不等于耳听确认；精确错误提示见[性能台说明](../items/performance-lab/README.md)。
+新候选会记录实际通道、资源和播放结果；检查音频设置后再试听。API 返回成功不等于耳听确认；精确错误提示见[性能台说明](../examples/performance-lab/README.md)。
 
 ## 必须安装 Musician 吗？能直接播放 MIDI 文件吗？
 

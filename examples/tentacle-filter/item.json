@@ -1,0 +1,37 @@
+{
+  "slug": "tentacle-filter",
+  "rootId": "0905170116Tnt1",
+  "stateKey": "TRP3_TentacleFilter",
+  "name": "虚空触手滤镜",
+  "description": "默许宝石风格的虚空触手屏幕滤镜：默认用游戏内真实触手模型（ModelScene），可本机预览，也可选中玩家后远程为对方开启，时长可设为直到关闭。附配套剧本《低语之下》。",
+  "icon": "inv_misc_eye_01",
+  "actionText": "打开触手滤镜控制台",
+  "publisher": "斯提芬丶九二-金色平原",
+  "createdAt": "06/09/26 10:30:00",
+  "savedAt": "06/09/26 10:30:00",
+  "objectVersion": 3,
+  "releaseVersion": "1.2.0",
+  "entry": {
+    "source": "main.lua"
+  },
+  "modules": {
+    "util": "src/util.lua",
+    "filter": "src/filter.lua",
+    "scene": "src/scene.lua",
+    "protocol": "src/protocol.lua",
+    "panel": "src/panel.lua"
+  },
+  "target": {
+    "extendedBuild": 1061,
+    "extendedDisplayVersion": "2.3.5",
+    "note": "仓库固定上游 1061；本机实际安装 1062，接口已按 1062 的 Communications/TRP3_SIGNAL 实现核对。"
+  },
+  "build": {
+    "profile": "release",
+    "budgets": {
+      "sourceBytes": 70000,
+      "exportCharacters": 45000
+    }
+  },
+  "helpText": "虚空触手滤镜\n\n显示：默认使用游戏内真实触手模型（ModelScene 里的 spells/8fx、world/expansion07 等模型文件），模型没加载时自动回退到自绘触手。控制台“显示”行可切换真实模型/自绘，“模型组”行（6 组）可换模型；也可 /ttfl mode model|drawn、/ttfl pack <1-6>、/ttfl size <x>、/ttfl spin <度> 微调。\n\n安装：导入本道具后从 TRP3 完整数据库添加到背包，右键使用。首次使用需按宿主提示审阅脚本和短宏。\n\n本机：控制台里点“本机开启/停止”，或 /ttfl on、/ttfl off。\n\n时长：可选 10/30/60 秒，或“直到关闭”（默认），直到你点“本机停止/对目标停止”或 /ttfl off。\n\n远程：选中一名玩家，点“对目标开启/停止”，或 /ttfl send。对方必须在本道具的接收端“待命”：本会话内使用过一次本道具即可；/reload 后需要重新使用一次。发送端会等待 2.5 秒回应，没有回应会提示。\n\n配套剧本：导入 campaign.t3e.txt 得到战役《低语之下》；主持人开始战役并选中目标玩家，第二幕自动开启滤镜，第三幕关闭。也可在任意战役/任务/步骤的“发送信号”效果填 ID=TTFL，值填 v1 on i=2 d=0 n=4 k=0 m=1 g=1（i 强度 1-3，d 秒数 0=直到关闭，n 触手 2-6，m 1=真实模型 0=自绘，g 模型组 1-6）。对方待命时同样会响应。\n\n注意：远程开启只改变对方屏幕，不涉及战斗或受保护接口；收到陌生信号可 /ttfl off 关闭。"
+}

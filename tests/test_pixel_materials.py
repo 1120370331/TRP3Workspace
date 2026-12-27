@@ -19,7 +19,7 @@ mesh={vertices={M.vec(-1,-1,0),M.vec(1,-1,0),M.vec(1,1,0),M.vec(-1,1,0)},faces={
 ''')
 
     def test_rle4_and_rectangle_merge_reconstruct_every_pixel(self):
-        self.lua.globals().art=self.lua.execute((ROOT/'items/arcane-cube/src/pixel-art.lua').read_text('utf-8'))
+        self.lua.globals().art=self.lua.execute((ROOT/'examples/arcane-cube/src/pixel-art.lua').read_text('utf-8'))
         self.lua.execute('''
 local bytes=#art.palette*6
 for _,face in ipairs(art.faces)do

@@ -41,7 +41,7 @@ return function(E,G)
         local synced=-1;local drawCache,drawRevision={},-1
         local cameraVersion,worldVersion,nextOrder=0,0,0
         local transformedNodes,projectedNodes,culledNodes,paintedVertices,projectedVertices=0,0,0,0,0
-        local cameraCache
+        local cameraCache,index,world
         function self.invalidate() self.revision=self.revision+1 end
         function self.invalidateShading()self.shadingRevision=self.shadingRevision+1 end
         function self.get(id)return self.nodes[id]end
@@ -123,10 +123,13 @@ return function(E,G)
             local keep={}
             for _,n in ipairs(self.order)do if removed[n.id]then
                 if self.effects then self.effects.set(n.id,nil)end
+                if index then index.remove(n.id)end
                 self.nodes[n.id]=nil;self.faceCount=self.faceCount-n.faceCount else keep[#keep+1]=n end end
             self.order=keep;self.invalidate();return true
         end
         function self.clear()
+            if world and not world.closed then world.dispose()end
+            if index then index.clear()end
             if self.effects then self.effects.clear()end
             self.nodes={};self.order={};self.faceCount=0;self.invalidate()
         end
@@ -218,6 +221,7 @@ return function(E,G)
                     worldVersion=worldVersion+1;n.worldVersion=worldVersion;n.cachedPose=n.poseVersion;n.cachedParent=parentVersion
                     transformedNodes=transformedNodes+1
                 end
+                if index and n.bounds and n.indexWorld~=n.worldVersion then index.set(n);n.indexWorld=n.worldVersion end
                 n.synced=self.revision;visiting[n.id]=nil
             end
             for _,n in ipairs(self.order)do update(n,1)end;synced=self.revision
@@ -226,7 +230,7 @@ return function(E,G)
         function self.raycast(origin,direction,limit)
             assert(M.finite(origin) and M.finite(direction) and M.length(direction)>1e-9,"invalid 3D ray")
             sync();direction=M.unit(direction);local hit,best=nil,limit or math.huge
-            for _,n in ipairs(self.order)do
+            for _,n in ipairs(index and index.ray(origin,direction,best) or self.order)do
                 if n.worldVisible and n.pickable and n.mesh and M.rayBox(origin,direction,n.bounds,best)then
                     for fi,f in ipairs(n.mesh.faces)do
                         local a,b,c=n.vertices[f[1]],n.vertices[f[2]],n.vertices[f[3]]
@@ -251,12 +255,12 @@ return function(E,G)
         end
         function self.queryAABB(box)
             assert(M.finite(box.min) and M.finite(box.max),"invalid 3D bounds")
-            sync();local out={};for _,n in ipairs(self.order)do if n.collider and n.bounds and M.overlap(box,n.bounds)then out[#out+1]=n.id end end;return out
+            sync();local out={};for _,n in ipairs(index and index.query(box) or self.order)do if n.collider and n.bounds and M.overlap(box,n.bounds)then out[#out+1]=n.id end end;return out
         end
         function self.sweepAABB(box,delta,ignoreId)
             assert(M.finite(box.min) and M.finite(box.max) and M.finite(delta),"invalid 3D sweep")
             sync();local best,hit=1,nil
-            for _,n in ipairs(self.order)do if n.id~=ignoreId and n.collider and n.bounds then
+            for _,n in ipairs(index and index.query(E.sweptBounds3D(box,delta)) or self.order)do if n.id~=ignoreId and n.collider and n.bounds then
                 local t,normal=M.sweepBox(box,delta,n.bounds)
                 if t and t<=best then best=t;hit={id=n.id,time=t,normal=normal}end
             end end;return hit
@@ -395,10 +399,24 @@ return function(E,G)
             table.sort(out,function(a,b)if math.abs(a.depth-b.depth)<1e-8 then return a.order<b.order end;return a.depth>b.depth end)
             drawCache,drawRevision=out,self.revision;recolor();return out
         end
-        function self.stats()return {scene3DNodes=#self.order,scene3DFaces=self.faceCount,scene3DVisibleFaces=#drawCache,scene3DTransformedNodes=transformedNodes,
-            scene3DProjectedNodes=projectedNodes,scene3DCulledNodes=culledNodes,scene3DPaintedVertices=paintedVertices,scene3DProjectedVertices=projectedVertices}end
+        function self.stats()local out={scene3DNodes=#self.order,scene3DFaces=self.faceCount,scene3DVisibleFaces=#drawCache,scene3DTransformedNodes=transformedNodes,
+            scene3DProjectedNodes=projectedNodes,scene3DCulledNodes=culledNodes,scene3DPaintedVertices=paintedVertices,scene3DProjectedVertices=projectedVertices}
+            if index then for k,v in pairs(index.stats())do out[k]=v end end
+            if world and not world.closed then for k,v in pairs(world.stats())do out[k]=v end end;return out
+        end
         function self.dispose()self.clear();self.closed=true;drawCache={}end
         if E.newSurfaceEffects3D then self.effects=E.newSurfaceEffects3D(self)end
+        if E.newWorld3D then
+            function self.setSpatialIndex(cellSize)
+                index=cellSize and E.newSpatialIndex3D(cellSize) or nil
+                for _,n in ipairs(self.order)do n.indexWorld=nil end;self.invalidate()
+            end
+            function self.moveAndSlide(id,delta,opts)return E.moveAndSlide3D(self,id,delta,opts)end
+            function self.createWorld(opts)
+                assert(not world or world.closed,"only one active streamed world per scene")
+                world=E.newWorld3D(self,opts);return world
+            end
+        end
         return self
     end
 end

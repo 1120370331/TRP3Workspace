@@ -1,0 +1,10 @@
+## Interface: 120105
+## Title: Nameplate Model Clone
+## Title-zhCN: 姓名板模型克隆
+## Notes: Prototype: clone visible NPC models and anchor them to their nameplates.
+## Notes-zhCN: 初版实验：把可见 NPC 的模型复制到其姓名板上，由客户端自动跟随。
+## Author: TRP3 Item Workshop
+## Version: 0.1.0
+## SavedVariables: NameplateModelCloneDB
+## IconTexture: Interface\ICONS\INV_Misc_QuestionMark
+Core.lua

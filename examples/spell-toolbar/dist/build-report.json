@@ -1,0 +1,91 @@
+{
+  "format": "TRP3 Extended short export",
+  "builder": "tools/build-trp3-item.mjs",
+  "candidateStatus": "requires-in-game-verification",
+  "slug": "spell-toolbar",
+  "rootId": "261120Cast01",
+  "name": "风暴施法器",
+  "publisher": "斯提芬丶九二-金色平原",
+  "createdAt": "20/11/26 00:00:00",
+  "objectVersion": 3,
+  "releaseVersion": "1.2.0",
+  "target": {
+    "extendedBuild": 1063,
+    "extendedDisplayVersion": "2.3.7"
+  },
+  "profile": "release",
+  "sourceHash": "c920382a831c31d7f53fb12034189f8928538397d217dc1f99bbf1889464553b",
+  "objectHash": "35a524fcc133e7556d9d8917f102cdc6a4dc5179b4c1bbf8b61eb21d7b430765",
+  "exportHash": "3b4b0d4cdc0a629e97f43e1178e3de2c1c1f9622ea235d589bc81ad34fe193f3",
+  "toolchain": {
+    "node": "24.13.0",
+    "zlib": "1.3.1-470d3a2",
+    "luaparse": "0.3.1"
+  },
+  "sources": {
+    "entry": {
+      "path": "main.lua",
+      "hash": "906bb6eacf586a4a4398acbe16576341ac83072c7a11ccf96c5909ab15da578a"
+    },
+    "modules": [
+      {
+        "name": "context",
+        "path": "src/context.lua",
+        "hash": "e2b212b48be02a6ae5dfb293b4cd0f7aad929ca3117dc3c940c2bc0a23fb5c50"
+      },
+      {
+        "name": "effects",
+        "path": "src/effects.lua",
+        "hash": "9d76d49bb4095f9ee261a221a7a56d7909e09a3b1de4a18285f0a85f899f2d36"
+      },
+      {
+        "name": "ground",
+        "path": "src/ground.lua",
+        "hash": "241cf51caf645cba63cf0bbf0b8244cd7857cba8d090f00fbb53fe355e7eb4b9"
+      },
+      {
+        "name": "toolbar",
+        "path": "src/toolbar.lua",
+        "hash": "83f65697d97bbe3dce3bb2ea3b01966f9280660ea91c97ef2e61caccf069339d"
+      }
+    ]
+  },
+  "sizes": {
+    "sourceBytes": 27727,
+    "unminifiedSourceBytes": 39203,
+    "exportCharacters": 13476,
+    "macroCharacters": 250,
+    "macroBytes": 250,
+    "macroLimit": 255
+  },
+  "bootstrap": {
+    "workflowOrder": [
+      "secure_macro",
+      "delay",
+      "script"
+    ],
+    "delaySeconds": 0.1,
+    "injectionTimeoutSeconds": 2
+  },
+  "security": {
+    "level": 1,
+    "details": {
+      "SEC_REASON_MACRO": [
+        "261120Cast01"
+      ],
+      "SEC_REASON_SCRIPT": [
+        "261120Cast01"
+      ]
+    }
+  },
+  "checks": {
+    "structuralValidation": true,
+    "lua51Syntax": true,
+    "securityScan": true,
+    "typedRoundTrip": true,
+    "sourceByteEquality": true,
+    "canonicalLuaLineEndings": true,
+    "minifiedASTEquality": true
+  },
+  "inGameVerified": false
+}

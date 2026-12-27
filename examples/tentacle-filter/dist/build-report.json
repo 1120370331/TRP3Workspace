@@ -1,0 +1,97 @@
+{
+  "format": "TRP3 Extended short export",
+  "builder": "tools/build-trp3-item.mjs",
+  "candidateStatus": "requires-in-game-verification",
+  "slug": "tentacle-filter",
+  "rootId": "0905170116Tnt1",
+  "name": "虚空触手滤镜",
+  "publisher": "斯提芬丶九二-金色平原",
+  "createdAt": "06/09/26 10:30:00",
+  "objectVersion": 3,
+  "releaseVersion": "1.2.0",
+  "target": {
+    "extendedBuild": 1061,
+    "extendedDisplayVersion": "2.3.5",
+    "note": "仓库固定上游 1061；本机实际安装 1062，接口已按 1062 的 Communications/TRP3_SIGNAL 实现核对。"
+  },
+  "profile": "release",
+  "sourceHash": "8abcea5d64d2fd470f2d28e7fb30db9822e72bc960624d91054123ff567f5990",
+  "objectHash": "4dcc223e5658bfa9277315dd1d812ef0f1795f5eb20b58dbbe4c94d9addaf1f4",
+  "exportHash": "426564e3ec6081e2b6fdbbc2a39162d6e203e357134812467490f0318f0740db",
+  "toolchain": {
+    "node": "24.13.0",
+    "zlib": "1.3.1-470d3a2",
+    "luaparse": "0.3.1"
+  },
+  "sources": {
+    "entry": {
+      "path": "main.lua",
+      "hash": "9a037061517872312f9dbd68a9605dd945f00bb3c55b959c745fef0b38d3244a"
+    },
+    "modules": [
+      {
+        "name": "filter",
+        "path": "src/filter.lua",
+        "hash": "52ac386feb9640e94b709301dc53cd31dd75c0a54680d6a2fbb5eca9fe16daa9"
+      },
+      {
+        "name": "panel",
+        "path": "src/panel.lua",
+        "hash": "efdc7475b7d9229cdfd6a3691f774307a816b523a226749f844108d9c8ecabd5"
+      },
+      {
+        "name": "protocol",
+        "path": "src/protocol.lua",
+        "hash": "57f26690925bc209f4437a51e03e8f2143fa59ca7c080df8f4bccc096988e8e7"
+      },
+      {
+        "name": "scene",
+        "path": "src/scene.lua",
+        "hash": "80eb56d4e44d79d2521fa18e53800020b1a28e4aafabe1f4edce75a00c8a37c3"
+      },
+      {
+        "name": "util",
+        "path": "src/util.lua",
+        "hash": "e34f7c708ccf87eeb7b17d0193d748e4282f94cbb1631c93f308cc54be84b19f"
+      }
+    ]
+  },
+  "sizes": {
+    "sourceBytes": 47395,
+    "unminifiedSourceBytes": 70498,
+    "exportCharacters": 21107,
+    "macroCharacters": 252,
+    "macroBytes": 252,
+    "macroLimit": 255
+  },
+  "bootstrap": {
+    "workflowOrder": [
+      "secure_macro",
+      "delay",
+      "script"
+    ],
+    "delaySeconds": 0.1,
+    "injectionTimeoutSeconds": 2
+  },
+  "security": {
+    "level": 1,
+    "details": {
+      "SEC_REASON_MACRO": [
+        "0905170116Tnt1"
+      ],
+      "SEC_REASON_SCRIPT": [
+        "0905170116Tnt1"
+      ]
+    }
+  },
+  "checks": {
+    "structuralValidation": true,
+    "lua51Syntax": true,
+    "securityScan": true,
+    "typedRoundTrip": true,
+    "sourceByteEquality": true,
+    "canonicalLuaLineEndings": true,
+    "minifiedASTEquality": true
+  },
+  "inGameVerified": false
+}

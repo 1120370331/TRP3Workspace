@@ -108,7 +108,16 @@ function Frame:EnableMouse(value)self.mouseEnabled=value end
 function Frame:IsMouseEnabled()return self.mouseEnabled==true end
 function Frame:SetClipsChildren(value)self.clipsChildren=value end
 function Frame:SetCameraOrientationByAxisVectors(...)self.cameraAxes={...}end
-function Frame:SetCameraOrientationByYawPitchRoll(yaw,pitch,roll)self.cameraOrientation={yaw,pitch,roll}end
+function Frame:SetCameraOrientationByYawPitchRoll(yaw,pitch,roll)
+ self.cameraOrientation={yaw,pitch,roll}
+ local cy,sy,cp,sp,cr,sr=math.cos(yaw),math.sin(yaw),math.cos(pitch),math.sin(pitch),math.cos(roll),math.sin(roll)
+ local fx,fy,fz=cy*cp,sy*cp,-sp
+ local rx,ry,rz=sy,-cy,0;local ux,uy,uz=cy*sp,sy*sp,cp
+ self.cameraAxes={fx,fy,fz,rx*cr+ux*sr,ry*cr+uy*sr,rz*cr+uz*sr,ux*cr-rx*sr,uy*cr-ry*sr,uz*cr-rz*sr}
+end
+function Frame:GetCameraForward()return unpack(self.cameraAxes,1,3)end
+function Frame:GetCameraRight()return unpack(self.cameraAxes,4,6)end
+function Frame:GetCameraUp()return unpack(self.cameraAxes,7,9)end
 function Frame:SetCameraFieldOfView(value)self.fov=value end
 function Frame:SetCameraPosition(x,y,z)self.cameraPosition={x=x,y=y,z=z}end
 function Frame:SetCameraNearClip(value)self.nearClip=value end

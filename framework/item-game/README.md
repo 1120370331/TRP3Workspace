@@ -1,14 +1,42 @@
-# ItemGame 0.4.2 引擎
+# ItemGame 0.12.1 引擎
+
+0.12.1 增加 `ctx.data.tryDecode(text,maxBytes)`，返回 `ok,valueOrError`。在 TRP3 脚本沙箱中通过引擎捕获无效 JSON，不依赖游戏脚本不可见的全局 `pcall`，也不会因用户粘贴错误数据而关闭会话。
+
+0.12.0 支持 2048 对象场景、1 MiB 场景/截图数据以及可选的最大 2 MiB 项目存档。演员实例与资源均延迟到每帧限额内创建，加载轮询只遍历已启动请求。原生相机统一采用角度接口并读取客户端基向量，裁剪范围根据场景更新；诊断最多记录 64 个演员，避免大场景日志膨胀。`content.limits.maxSaveBytes` 默认仍为 200000，可显式设至 2097152，仅扩展主存档和备份，不放宽其他变量写入。
+
+0.11.0 将原生模型场景与截图解码统一扩至最多 128 个模型；`ctx.modelScene.maxModels` 暴露同一容量。编辑器和独立照片均按每帧最多 4 个模型启动加载，超时从实际启动时计时；撤销/删除会取消尚未启动的加载。冻结照片不再逐帧遍历已就绪模型。60000 字节的文档/解码限制保持不变。
+
+0.10.0 增加可选 `housing-blueprints` 包：原生家宅蓝图只读查询、事件关联、取消/超时、有界清单和分批模型目录解析。提供 `ctx.housingBlueprints`，不调用原生家宅导入、导出或摆放 API；不包含在独立截图查看器中。[接口和限制](../../docs/ITEM-GAME-HOUSING-BLUEPRINTS.md)。
+
+0.9.3 为 Surface 按钮增加可选 `textColor` 与 `tooltip`，支持应用自己的文字配色和原生悬停说明；省略时保留旧外观，提示在离开/隐藏按钮时释放。
+
+0.9.2 为可选 `window` 包增加 `ctx.ui.window.canvasSize()`，返回当前窗口可用画布的逻辑宽高；超过画布上限时保持窗口纵横比等比换算。应用可用该值按需调用 `ctx.ui.resizeCanvas(w,h)` 并重新布局，无须把固定比例的工作台居中缩小。摄影工坊改为默认大视口、单个可收起侧栏及 Tab 专注视图，截图输出尺寸仍与编辑窗口分离。
+
+0.9.1 增加 ModelScene 的编辑视口隐藏遮罩与可见性查询，拾取、聚焦和操纵柄同步过滤。背景、灯光、去色、视口尺寸和交互状态按变化提交；加载队列在就绪、失败或释放时移除演员，空闲帧不再扫描已完成模型。`python tools/benchmark-model-scene.py` 可复现本地调用计数，不能据此推算 WoW 帧率。API 与场景 schema 保持兼容，详见[模型场景接口](../../docs/ITEM-GAME-MODEL-SCENE.md)。
+
+0.9.0 增加可选 `window` 包（全屏、原生拖拽缩放、尺寸偏好），截图改为带自身画面数据的独立根定义。S2 编码使用原型去重、默认变换省略、变长整数、IEEE 754 双精度及有界 LZSS，无损保存视觉数值。只读查看器与编辑器共用原生渲染契约，但不携带编辑器、模型目录、项目存档或输入工具。旧 JSON 子截图保留读取兼容。
+
+0.8.0 新增可选 `forms` 包与 Surface `edit` 节点：参数表单保留场景视口，字段独立校验；侧栏键入期间刷新不会覆盖未提交文字，Enter 提交、Esc 放弃。摄影工坊 0.3.0 新增明确的环绕/平移/推拉工具和 30 个有来源记录的布景模型。
+
+0.7.1 修复原生模型拖动的递归事件派发。`model-scene` 增加世界网格、XYZ 操纵柄、实测包围盒射线拾取和直接变换接口；编辑视口保持渲染更新，截图预览才冻结。摄影工坊 0.2.0 增加环绕/平移/聚焦、G/R/S 操作及自动保存的诊断日志。
+
+0.7.0 新增可选 `model-scene` / `snapshot-items` 包：原生模型共用镜头与深度缓冲、有限模型与装备编辑、固定姿态、窗口资源复用，以及独立可交易的场景截图实例。配套 [Blender 摄影工坊](../../examples/blender-studio/README.md) 支持摆放、镜头、背景、滤镜与自定义画面尺寸。截图为三维重现；原生视觉与双人交易尚待客户端验收。[接口和边界](../../docs/ITEM-GAME-MODEL-SCENE.md)。
+
+0.6.1修复键盘接管：捕获模式以原生OnKeyDown/OnKeyUp事件为主，物理轮询排除游戏绑定状态；临时文字焦点或启动时接管失败不会永久丢失接管意图。暂停/恢复保持意图，显式release仍退出接管。试验台可查看最近按键并手动重新接管。
+
+0.6.0 新增可选`world3d`包：空间网格索引、按宿主帧限额加载区块、失败回滚、有限地图改动存档和AABB滑动控制。独立试验台新增“箱庭漫游”，用于验证1280×1280逻辑地图的近邻加载、碰撞、交互和远距离切换。魔方不依赖world3d，仍通过8万字符导入预算。[接口与边界](../../docs/ITEM-GAME-WORLD3D.md)。
+
+三维功能测试现在使用独立的[海潮三维试验台](../../examples/scene3d-lab/README.md)。魔方0.5.1只打包玩法、像素皮肤和通关烟花；材质、空间运动、表面光效及烟花性能面板不再随魔方发行。
 
 0.4.2 为像素皮肤补充矩形UV子区域快速裁剪；共享一幅图案即可分配给多个实际方块。面片可用 `surfaceGroup` 标记同一表面的底板、边框和点阵覆盖层，按统一表面深度及源面顺序绘制，避免底板遮住局部图案。魔方现默认直接使用海潮皮肤。
 
-0.4.1 新增可选 `pixel-materials` 包：将调色板/RLE点阵解码、合并成同色色块，并按模型UV映射为彩色面片。PNG只作制作预览；客户端无需外部贴图文件。支持逐面绑定、四向UV旋转、三角面裁剪和运行时解除绑定，保留原始模型供碰撞/拾取使用。用法见[3D指南](../../docs/ITEM-GAME-3D.md)及[奥术魔方材质试验](../../items/arcane-cube/art/README.md)。
+0.4.1 新增可选 `pixel-materials` 包：将调色板/RLE点阵解码、合并成同色色块，并按模型UV映射为彩色面片。PNG只作制作预览；客户端无需外部贴图文件。支持逐面绑定、四向UV旋转、三角面裁剪和运行时解除绑定，保留原始模型供碰撞/拾取使用。用法见[3D指南](../../docs/ITEM-GAME-3D.md)及[奥术魔方材质试验](../../examples/arcane-cube/art/README.md)。
 
 0.4.0 新增[本地包管理与发行构建](../../docs/ITEM-GAME-PACKAGES.md)：项目通过 `packages` 选择能力，构建器自动解析依赖，支持 Lua 发布精简、源码映射、依赖锁和体积预算。Runtime 按选包创建 World/音频/二维特效，Scene3D 可不带三维粒子。未配置项目仍全量打包；release 默认按需持久化日志。魔方、两种塔防已采用各自选包配置，API/saveVersion 保持兼容。
 
 0.3.1 加入独立三维粒子系统 `scene.particles`：球面/环形/锥形发射、三轴速度和重力、阻力、世界空间跟随、粒子及发射器预算、优先级淘汰、暂停和回收。粒子与几何共享镜头及面排序，不占用场景节点。新增节点级变换/投影缓存、视锥内快速路径和按稳定面ID复用原生绘图对象，减少高阶魔方的重复运算与属性设置。魔方复原会播放五式烟花，可在“烟花试验”运行24秒对照并导出日志。
 
-0.3.0 新增可选 `ctx.scene3d`：独立三维场景图、父子变换、透视摄像机、六面视锥裁剪、射线拾取、AABB 查询/扫掠和运动学推进。WoW 适配器将三维凸面投影为原生 Texture 顶点，按深度绘制并复用对象池。现有 World/Surface 的二维语义保持兼容。它是有界的几何后端，不提供 GPU 深度缓冲或完整刚体物理；详见 [3D 开发指南](../../docs/ITEM-GAME-3D.md)。[奥术魔方](../../items/arcane-cube/README.md) 是使用同一套接口的 2–7 阶游戏与验证项目。
+0.3.0 新增可选 `ctx.scene3d`：独立三维场景图、父子变换、透视摄像机、六面视锥裁剪、射线拾取、AABB 查询/扫掠和运动学推进。WoW 适配器将三维凸面投影为原生 Texture 顶点，按深度绘制并复用对象池。现有 World/Surface 的二维语义保持兼容。它是有界的几何后端，不提供 GPU 深度缓冲或完整刚体物理；详见 [3D 开发指南](../../docs/ITEM-GAME-3D.md)。[奥术魔方](../../examples/arcane-cube/README.md) 是使用同一套接口的 2–7 阶游戏与验证项目。
 
 0.2.3 增加音效总音量、混音总线音量、可配置声部预算和单音效并发上限；减少密集请求的重复声部查询。高优先级声音成功起播后才停止被抢占的旧声部。音量通过原生SoundKit参数控制，不修改全局CVar。
 
@@ -16,7 +44,7 @@
 
 0.2.1 修正粒子实机锚点、跨发射器/爆发的统一预算、默认结束尺寸二次缩放；空闲栈与粒子表复用减少分配，缓存绘制属性避免重复调用。新增延迟、淡入、长宽比、原生遮罩及可见/峰值/淘汰统计。生物大战天灾使用独立的 `vfx.lua` 配方组合豌豆命中、寒冰命中和爆炸，伤害仍由游戏规则结算。
 
-已实现的 Lua 5.1 引擎和 TRP3 装配工具。0.1.1 已在 WoW 12.1.0 / TRP3E 1061 跑完自动基准；当前 0.2.0 新增有界纹理粒子系统，并保留共享模型、启动、音频和 Esc/关闭修复，客户端仍需复测。完整路径见[性能测试项目](../../items/performance-lab/README.md)。
+已实现的 Lua 5.1 引擎和 TRP3 装配工具。0.1.1 已在 WoW 12.1.0 / TRP3E 1061 跑完自动基准；当前 0.2.0 新增有界纹理粒子系统，并保留共享模型、启动、音频和 Esc/关闭修复，客户端仍需复测。完整路径见[性能测试项目](../../examples/performance-lab/README.md)。
 
 文档入口：[游戏开发](../../docs/ITEM-GAME-DEVELOPER-GUIDE.md) · [引擎维护](../../docs/ITEM-GAME-MAINTENANCE.md) · [常见问题](../../docs/ITEM-GAME-FAQ.md) · [架构设计](../../docs/ITEM-GAME-ENGINE-DESIGN.md)。
 
@@ -31,9 +59,9 @@ npm run build
 
 打包前会将入口、游戏模块和引擎源码的 CRLF/CR 换行统一为 LF，再计算哈希和编译。TRP3 的外层工作流只转义 LF，原样嵌入 CR 会导致 `unfinished string` 并将长段源码打印到聊天框。导入回读的字节一致性指规范化后的打包源码。
 
-作者提交 `item.json`、`content.json`、`game.lua`。完整的现有输入见 `items/performance-lab/`。发布清单包含稳定 rootId、精确 publisher、创建/保存时间、对象版本、引擎 API 版本和目标 TRP3E 版本；仅填写游戏名不足以出包。
+作者提交 `item.json`、`content.json`、`game.lua`。完整的现有输入见 `examples/performance-lab/`。发布清单包含稳定 rootId、精确 publisher、创建/保存时间、对象版本、引擎 API 版本和目标 TRP3E 版本；仅填写游戏名不足以出包。
 
-游戏也可声明共享引擎目录和自己的 Lua 模块：`"engine": "../../framework/item-game"`、`"modules": {"ui": "src/ui.lua", "sprites": "src/sprites.lua"}`。构建器在编译时读取这些源码，一起装入道具；游戏入口可返回 `function(ctx, modules)` 使用模块的返回值。模块不在构建机执行，也不在 WoW 中通过路径加载。游戏目录只维护本游戏的界面、规则和素材；通用能力继续维护在引擎目录。完整项目见 [garden-defense](../../items/garden-defense/README.md)。省略 engine/modules 的现有单文件游戏保持兼容。
+游戏也可声明共享引擎目录和自己的 Lua 模块：`"engine": "../../framework/item-game"`、`"modules": {"ui": "src/ui.lua", "sprites": "src/sprites.lua"}`。构建器在编译时读取这些源码，一起装入道具；游戏入口可返回 `function(ctx, modules)` 使用模块的返回值。模块不在构建机执行，也不在 WoW 中通过路径加载。游戏目录只维护本游戏的界面、规则和素材；通用能力继续维护在引擎目录。完整项目见 [garden-defense](../../examples/garden-defense/README.md)。省略 engine/modules 的现有单文件游戏保持兼容。
 
 ```lua
 return function(ctx)
@@ -107,7 +135,7 @@ IG 0.2.5 新增原生面板：`ui.draw("panel", {kind="panel", layout="Dialog", 
 
 粒子特效声明在 `content.effects`，纹理引用 `assets.textures`。`ctx.fx.burst(id,params)` 产生一次爆发；`ctx.fx.start(id,params)` 启动 `mode:"continuous"` 发射器并返回句柄。粒子不进入 World/Collision，也不占用 Surface 稳定 ID；逻辑由固定步长推进，显示在既有帧中插值。`space:"screen"` 使用左上角坐标，`space:"world"` 使用 World 坐标和 View 相机。`params.entityId` 让持续发射器跟随实体，新粒子出生后独立运动。容量由 `maxParticles/maxEmitters/maxParticleSpawnsPerStep` 控制；满池丢弃低优先级新粒子，高优先级可替换最旧的低优先级粒子，并记录 `particlesDropped`。配置与示例见开发指南。
 
-`texture` 的 `asset` 引用 `content.assets.textures`（`fileID/id` 或 `texturePath/path`），支持 `texCoord={left,right,top,bottom}`、`tile=true`、`color` 和 `blend`；button 也可设置 asset 作为原生背景。`model` 的 asset 引用 `content.assets.models`，使用 PlayerModel，支持 `scale/distance/facing/animation/paused`；模型定义的 `fallback` 指向纹理目录。失败或加载超时显示图标，finish 隐藏时清除模型，dispose 解除回调。可通过 `limits.maxSurfaceModels` 设置1–128的对象预算，默认104；实例数量与加载/回退状态计入 `surface.stats()` 和引擎统计。具体游戏示例见[魔兽材质模型版](../../items/garden-defense-wow/README.md)。
+`texture` 的 `asset` 引用 `content.assets.textures`（`fileID/id` 或 `texturePath/path`），支持 `texCoord={left,right,top,bottom}`、`tile=true`、`color` 和 `blend`；button 也可设置 asset 作为原生背景。`model` 的 asset 引用 `content.assets.models`，使用 PlayerModel，支持 `scale/distance/facing/animation/paused`；模型定义的 `fallback` 指向纹理目录。失败或加载超时显示图标，finish 隐藏时清除模型，dispose 解除回调。可通过 `limits.maxSurfaceModels` 设置1–128的对象预算，默认104；实例数量与加载/回退状态计入 `surface.stats()` 和引擎统计。具体游戏示例见[魔兽材质模型版](../../examples/garden-defense-wow/README.md)。
 
 模型目录也支持 `kind:"petSpeciesID"`、`id` 和可选 `displayIndex`。Surface、PlayerModel prefab 与 ModelScene 共用 `E.resolveModel`：查询 Pet Journal 的显示 ID，并用完整的 `SetDisplayInfo` / `SetModelByCreatureDisplayID` 加载皮肤；绝不将该 API 的 NPC `creatureID` 当显示 ID。Surface 会在3秒内重试暂时缺失的元数据，失败回退图标。此查询不召唤宠物、不更改收藏过滤器，也不要求拥有该宠物。
 

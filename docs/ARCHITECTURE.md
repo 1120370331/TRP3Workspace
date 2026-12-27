@@ -1,48 +1,28 @@
-# TRP3 Item Repository Architecture
+# 道具工坊的目录和构建流程
 
-## Purpose
+新建作品从 [AI 技能](../.agents/skills/trp3-item/SKILL.md) 或 [items](../items/README.md) 开始。已有成品、独立 Lua 脚本和实验分列在[范例索引](../examples/README.md)。各个项目互不导入，游戏客户端只读取最终的道具定义。
 
-This repository keeps Total RP 3 item scripts in three distinct layers so reusable runtime code does not get confused with installable item implementations.
+## 从清单到导入串
 
-```text
-TRP3 runtime
-├── framework/octopus/Octopus.lua
-│   └── reusable utility, UI, persistence, listener and dispatch API
-├── framework/ovo/ovo.lua
-│   └── document RGB data to texture renderer
-├── apps/rprecorder/RPRecorder.lua
-│   └── standalone record and playback application
-└── items/<item-slug>/
-    └── future independently deployable item scripts
+| 入口 | 负责的内容 |
+| --- | --- |
+| [new-item.mjs](../tools/new-item.mjs) | 新建 `items/<slug>/`，生成唯一根 ID、时间、作者、脚本模板和游戏配置 |
+| [build.mjs](../tools/build.mjs) | 读取指定项目的 `item.json`，按 `content` 字段选择构建器，检测同目录的 `campaign.json` |
+| [build-trp3-item.mjs](../tools/build-trp3-item.mjs) | 普通物品。原生脚本直接进工作流，窗口模式安装模块并调用 `M.boot` |
+| [build-item-game.mjs](../tools/build-item-game.mjs) | 游戏物品。按[包清单](../framework/item-game/packages.json)合并 Lua 引擎、入口、游戏模块、配置和内部对象 |
+| [build-trp3-campaign.mjs](../tools/build-trp3-campaign.mjs) | 单独生成战役导入串，目前支持滤镜范例的 TTFL 信号 |
+| [tools/lib](../tools/lib/) | 路径约束、Lua 编译、权限元数据、短宏、Ace 序列化与压缩回读 |
 
-Upstream source is held separately in `references/` as Git submodules. RPBox-derived evidence and snapshots live in `docs/research/rpbox/`; neither directory is part of a deployable item.
-```
+构建过程只把 Lua 作为文本编译检查。物品的 `dist/item.t3e.txt` 以 `!` 开头，`item.decoded.json` 提供可读结构，`build-report.json` 记录具体输入、权限和校验。详细规则见[打包规格](TRP3-EXTENDED-LUA-PACKAGING.md)。
 
-## Ownership boundaries
+## 运行时与边界
 
-| Area | Role | Current artifact |
-| --- | --- | --- |
-| `framework/octopus/` | General-purpose TRP3 Lua runtime utilities | `Octopus.lua` 1.1.5 |
-| `framework/ovo/` | One focused rendering capability | `ovo.lua` |
-| `apps/rprecorder/` | A complete application and reference implementation | `RPRecorder.lua` |
-| `items/` | One directory per future standalone prop | Reserved |
-| `docs/` | Human-facing API and architecture reference | `API.docx`, this file |
-| `references/` | Pinned upstream source for implementation tracing | Total RP 3 and Extended submodules |
-| `references/decoded/` | Read-only decoded TRP3 Extended export snapshots | Abyss Aquarium reference project |
-| `docs/research/rpbox/` | Preserved RPBox analysis and source snapshots | RPBox commit `8485f74be09f038218b54717101c6ab9beb81004` |
+- [ItemGame](../framework/item-game/README.md) 管理窗口、输入、生命周期、存档及可选功能。游戏逻辑通过 `ctx` 调用它，参考[游戏开发](ITEM-GAME-DEVELOPER-GUIDE.md)、[包管理](ITEM-GAME-PACKAGES.md)、[3D](ITEM-GAME-3D.md)、[维护](ITEM-GAME-MAINTENANCE.md)和[排错](ITEM-GAME-FAQ.md)。
+- [Octopus](../framework/octopus/Octopus.lua) 提供 Lua 工具、菜单和事件能力，另有 [API 文档](API.docx)。[Ovo](../framework/ovo/ovo.lua) 渲染文档中的 RGB 数据。记录员内嵌自己的 Octopus 版本。
+- TRP3 原生 Lua 环境不提供 `args._G`。窗口和游戏模式先由本物品的短宏临时提供访问能力，延时 0.1 秒后启动 Lua，用完或两秒超时后恢复。只对已审阅、可信的内容允许相应权限。
+- [addons](../addons/) 放独立 WoW 插件，[Blender 扩展](../tools/wow-housing/README.md) 是可选的家宅和场景工具。二者不参与普通道具构建。
+- [上游源码](../references/) 用 Git 子模块固定版本，另有[只读解码样本](../references/decoded/abyss-aquarium/README.md)和 [RPBox 研究快照](research/rpbox/README.md)。研究中的全局脚本包装会改变后续物品的权限边界，不能直接当成普通项目入口。
 
-## Runtime contracts
+## 修改与验证
 
-All current Lua artifacts are designed for the TRP3 sandbox, not a standalone Lua interpreter. The shared host-facing surface consists mainly of `args`, `getVar`, `setVar`, and `effect`. `ovo.lua` additionally uses `args._G`, `CreateFrame`, `CreateTexture`, and `TRP3_DocumentFrame`.
-
-`args._G` is not a normal TRP3-Extended sandbox capability. The imported research identifies a `/run` bridge that wraps `TRP3_API.script.runLuaScriptEffect` and assigns `a._G = _G` before delegating to the original handler. That bridge exposes the WoW global API to later Lua item effects and changes the execution boundary for every affected item. Treat it as trusted-content-only infrastructure, never as a default on imported or third-party items. `docs/research/rpbox/refs/TRP3ItemGuard.lua` records a guarded alternative.
-
-`RPRecorder.lua` is intentionally treated as a self-contained deployable artifact. It embeds an Octopus 1.2.0 implementation before defining `RPRecorder` and `SCRIPTS`; its later changes are not automatically reflected in `framework/octopus/Octopus.lua` (1.1.5). Any future extraction or synchronization should be an explicit compatibility task with an in-game regression check.
-
-## Change rules
-
-1. Put reusable code in the appropriate `framework/` component and document its public API changes.
-2. Put a completed, independently installable application in `apps/`.
-3. Put each new prop in its own `items/<item-slug>/` directory; do not mix its code with framework sources.
-4. Keep artifacts deployable as TRP3 Lua scripts. Do not add local `require` dependencies unless the intended TRP3 delivery process supports them.
-5. Validate behavior in the relevant TRP3 item or workflow before release.
+只改一件作品时在该目录修改源码，构建并验证这个项目。通用能力归入 `framework/` 或 `tools/`，同步对应文档与测试。运行 `npm run test:quick` 可以在不下载上游源码时验证创作流程。完整测试及依赖见[根目录说明](../README.md)。

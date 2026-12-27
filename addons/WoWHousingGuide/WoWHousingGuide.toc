@@ -1,0 +1,16 @@
+## Interface: 120105, 120107
+## Title: WoW Housing Guide
+## Title-zhCN: 家宅手记 · Blender 复刻指引
+## Version: 0.5.3
+## Notes-zhCN: 使用 /wplan 连续拿取家具，/wplan nav 导航到获取来源。
+## Notes: Guided placement and housing collection navigation. Use /wplan or /wplan nav.
+## OptionalDeps: TomTom, AdvancedDecorationTools
+## SavedVariables: WoWHousingGuideDB, WoWHousingGuideChapelDB
+
+Plan.lua
+Placement.lua
+Navigation.lua
+NavigationPanel.lua
+Panel.lua
+ChapelData.lua
+Chapel.lua
